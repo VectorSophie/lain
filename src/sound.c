@@ -91,13 +91,13 @@ short gStartedSoundVoice;
 
 short gSoundVoice;
 
-void PlaySound(int program)
+void PlaySound(SoundEffectId program)
 {
     gUnusedSoundBuf[0] = 120;
     gSoundVoice = SsUtKeyOn(gVabId, (short)program, 0, 60, 0, 127, 127);
 }
 
-void StartSound(int program)
+void StartSound(SoundEffectId program)
 {
     gStartedSoundVoice = SsUtKeyOn(gVabId, (short)program, 0, 60, 0, 127, 127);
 }

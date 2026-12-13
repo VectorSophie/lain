@@ -12,10 +12,8 @@
 #include "media_player.h"
 #include "text.h"
 #include "media_cube_tmd.h"
-
-extern u_long gPointTmd[2];
-extern u_long gCubePieceTim;
-extern u_long gCubePieceSelectedTim;
+#include "level_label_tmd.h"
+#include "tim_data.h"
 
 enum CubePieceKind {
     CUBE_PIECE_PLAY,

@@ -145,7 +145,7 @@ int gClipFrameIndex = 0;
 int gClipFrameCount;
 
 /* Incremented by CountVSync from the VSyncCallback handler; src/media_player.c reads it as a plain int. */
-volatile int gVSyncCount;
+VSyncCounter gVSyncCount;
 
 int gClipVramX;
 int gClipVramY;
@@ -197,7 +197,7 @@ int DecodeClipFrame(struct ClipFrameInfo *info)
         ClearImage(&work.rect, 0, 0, 0);
 
         /* The VSync callback advances this counter during decoding. */
-        unpackVSyncs = gVSyncCount;
+        unpackVSyncs = gVSyncCount.ticks;
         {
             struct ClipChunk *header = (struct ClipChunk *)(gClipFrameData + gClipFrame->offset);
             work.lumaQuant = header->lumaQuant;
@@ -206,7 +206,7 @@ int DecodeClipFrame(struct ClipFrameInfo *info)
             gChromaQuant = work.chromaQuant;
         }
         UnpackNitrBsFrame(vlc, sRunLevels);
-        maskVSyncs = gVSyncCount;
+        maskVSyncs = gVSyncCount.ticks;
         x = 0;
         DecDCTin(sRunLevels, 0);
         work.rect.w = 16;
@@ -214,7 +214,7 @@ int DecodeClipFrame(struct ClipFrameInfo *info)
         work.rect.h = work.height;
         columnWords = work.height << 3;
         DecompressClipMask();
-        uploadVSyncs = gVSyncCount;
+        uploadVSyncs = gVSyncCount.ticks;
         DrawSync(0);
         for (; x < work.width; x += 16) {
             DecDCTout(sColumnPixels, columnWords);
@@ -228,7 +228,7 @@ int DecodeClipFrame(struct ClipFrameInfo *info)
         unpackVSyncs = maskVSyncs - unpackVSyncs;
         maskVSyncs = uploadVSyncs - maskVSyncs;
         value = work.width;
-        uploadVSyncs = gVSyncCount - uploadVSyncs;
+        uploadVSyncs = gVSyncCount.ticks - uploadVSyncs;
         info->height = work.height;
         info->width = value;
         soundCue = &gClipFrame->soundCue;
@@ -293,7 +293,7 @@ void InitClipDecoder(int x, int y)
     gClipVramY = y;
     DecDCTReset(0);
     BuildSignedRunLevelCodes(gRunLevelCodes);
-    gVSyncCount = 0;
+    gVSyncCount.ticks = 0;
     gClipFramesDecoded = 0;
     gClipDecodeVSyncs = 0;
 }
@@ -327,8 +327,8 @@ int CountVSync(void)
 {
     int count;
 
-    count = gVSyncCount + 1;
-    gVSyncCount = count;
+    count = gVSyncCount.ticks + 1;
+    gVSyncCount.ticks = count;
     return count;
 }
 

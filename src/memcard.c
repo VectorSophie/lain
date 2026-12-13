@@ -197,7 +197,7 @@ void RunGateScreen(void)
                 gGatesOpened++;
                 phase = GATE_PHASE_WAIT_INPUT;
                 if (gGatesOpened >= 4) {
-                    PlaySound(30);
+                    PlaySound(SFX_PROCEED);
                 }
             }
             break;

@@ -408,25 +408,24 @@ void UpdateCoordinateMatrix(RotatedCoordinate *rotated)
     rotated->coord.flg = 0;
 }
 
-void UpdateCoordinatePairMatrices(void *data)
+void UpdateCoordinatePairMatrices(RotatedCoordinatePair *pair)
 {
-    RotatedCoordinatePair *pair = data;
     MATRIX matrix = GsIDMATRIX;
 
-    matrix.t[0] = pair->coord[0].coord.t[0];
-    matrix.t[1] = pair->coord[0].coord.t[1];
-    matrix.t[2] = pair->coord[0].coord.t[2];
+    matrix.t[0] = pair->head.coord.t[0];
+    matrix.t[1] = pair->head.coord.t[1];
+    matrix.t[2] = pair->head.coord.t[2];
     RotMatrix(&pair->rot, &matrix);
-    pair->coord[0].coord = matrix;
-    pair->coord[0].flg = 0;
+    pair->head.coord = matrix;
+    pair->head.flg = 0;
 
     matrix = GsIDMATRIX;
-    matrix.t[0] = pair->coord[1].coord.t[0];
-    matrix.t[1] = pair->coord[1].coord.t[1];
-    matrix.t[2] = pair->coord[1].coord.t[2];
+    matrix.t[0] = pair->tail.coord.t[0];
+    matrix.t[1] = pair->tail.coord.t[1];
+    matrix.t[2] = pair->tail.coord.t[2];
     RotMatrix(&pair->rot, &matrix);
-    pair->coord[1].coord = matrix;
-    pair->coord[1].flg = 0;
+    pair->tail.coord = matrix;
+    pair->tail.flg = 0;
 }
 
 void UploadTim(u_long *tim)
@@ -502,13 +501,11 @@ void InitChildCoordinate(GsCOORDINATE2 *coord, GsCOORDINATE2 *parent)
     }
 }
 
-void InitChildCoordinatePair(void *data, GsCOORDINATE2 *parent)
+void InitChildCoordinatePair(RotatedCoordinatePair *pair, GsCOORDINATE2 *parent)
 {
-    RotatedCoordinatePair *pair = data;
-
     if (parent != 0) {
-        GsInitCoordinate2(parent, &pair->coord[0]);
-        GsInitCoordinate2(parent, &pair->coord[1]);
+        GsInitCoordinate2(parent, &pair->head);
+        GsInitCoordinate2(parent, &pair->tail);
     }
 }
 
@@ -547,22 +544,22 @@ void ProjectCoordinateToScreen(GsCOORDINATE2 *coord, SVECTOR *screen)
     screen->vy = localScreen.t[1] * distance / localScreen.t[2] + 120;
 }
 
-void ProjectCoordinatePairToScreen(GsCOORDINATE2 *coord, short *from, short *to)
+void ProjectCoordinatePairToScreen(RotatedCoordinatePair *pair, short *from, short *to)
 {
     MATRIX localWorld;
     MATRIX localScreen;
     long distance;
 
-    GsGetLws(&coord[0], &localWorld, &localScreen);
-    coord[0].flg = 0;
+    GsGetLws(&pair->head, &localWorld, &localScreen);
+    pair->head.flg = 0;
     distance = ReadGeomScreen();
     if (localScreen.t[2] == 0) {
         localScreen.t[2] = 40;
     }
     from[0] = localScreen.t[0] * distance / localScreen.t[2] + 160;
     from[1] = localScreen.t[1] * distance / localScreen.t[2] + 120;
-    GsGetLws(&coord[1], &localWorld, &localScreen);
-    coord[1].flg = 0;
+    GsGetLws(&pair->tail, &localWorld, &localScreen);
+    pair->tail.flg = 0;
     distance = ReadGeomScreen();
     if (localScreen.t[2] == 0) {
         localScreen.t[2] = 40;

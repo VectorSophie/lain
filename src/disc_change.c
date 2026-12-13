@@ -28,7 +28,7 @@ GsSPRITE gDiscChangeSprites[10] = {
     { 0x00, 108, 99, 0x68, 0x10, getTPage(0, 2, 768, 256), 0x88, 0x18, 16, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* "No DISC" */
     { 0x00, 126, 20, 0x60, 0x20, getTPage(0, 2, 768, 256), 0x68, 0x70, 0, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* lain logo */
 };
-short gDiscChangeLinePos[24][2] = {
+DVECTOR gDiscChangeLinePos[24] = {
     { 16, 84 },
     { 160, 84 },
     { 16, 88 },
@@ -68,8 +68,8 @@ void DrawDiscChangeScreen(int siteChange, int checked, int status)
         }
         sDiscChangeLines[i].tpage = getTPage(0, 2, 768, 256);
         sDiscChangeLines[i].clut = getClut(0, 487);
-        sDiscChangeLines[i].x = gDiscChangeLinePos[i][0];
-        sDiscChangeLines[i].y = gDiscChangeLinePos[i][1];
+        sDiscChangeLines[i].x = gDiscChangeLinePos[i].vx;
+        sDiscChangeLines[i].y = gDiscChangeLinePos[i].vy;
         if (i < 20) {
             sDiscChangeLines[i].u = 0;
             sDiscChangeLines[i].v = 0x50;

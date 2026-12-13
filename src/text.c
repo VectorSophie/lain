@@ -71,8 +71,8 @@ int CopyLargeGlyph(int pos, int c, int fixed)
         return 0;
     }
 
-    packedInfo = gLargeFontGlyphs[c][1];
-    c = gLargeFontGlyphs[c][0];
+    packedInfo = gLargeFontGlyphs[c].sizeAndBand;
+    c = gLargeFontGlyphs[c].atlasX;
     band = packedInfo & 7;
     width = packedInfo >> 3;
     if (fixed) {
@@ -168,7 +168,7 @@ int UploadTextToVram(u_char *text, int x, int y, int mode, int fixedWidth)
     int glyphBand;
     int copyRow;
     int byteColumn;
-    u_char (*glyphTable)[2];
+    FontGlyph *glyphTable;
 
     memset(sTextImage, 0, 0xc00);
     length = strlen(text);
@@ -191,8 +191,8 @@ int UploadTextToVram(u_char *text, int x, int y, int mode, int fixedWidth)
                     advance = 0;
                 } else {
                     dst = sTextImage + i * 4;
-                    glyphColumn = glyphTable[character][0];
-                    glyphInfo = glyphTable[character][1];
+                    glyphColumn = glyphTable[character].atlasX;
+                    glyphInfo = glyphTable[character].sizeAndBand;
                     glyphHeight = glyphInfo >> 3;
                     glyphBand = glyphInfo & 7;
                     if (glyphHeight != 0) {
@@ -216,8 +216,8 @@ int UploadTextToVram(u_char *text, int x, int y, int mode, int fixedWidth)
                     advance = 0;
                 } else {
                     dst = sTextImage + pixelWidth / 2;
-                    glyphColumn = glyphTable[character][0];
-                    glyphInfo = glyphTable[character][1];
+                    glyphColumn = glyphTable[character].atlasX;
+                    glyphInfo = glyphTable[character].sizeAndBand;
                     glyphHeight = glyphInfo >> 3;
                     glyphBand = glyphInfo & 7;
                     if (glyphHeight != 0) {
@@ -1129,7 +1129,7 @@ int UpdateCaption(int startTransition)
             sGlyphDelays[i] = 1;
             sGlyphSteps[i] = 0;
         }
-        StartSound(1);
+        StartSound(SFX_CURSOR_MOVE);
     }
     switch (gCaptionState) {
     case CAPTION_IDLE:
@@ -1155,7 +1155,7 @@ int SetCaptionStyle(int style)
     return valid;
 }
 
-u_char gLargeFontGlyphs[128][2] = {
+FontGlyph gLargeFontGlyphs[128] = {
     { 0, 0 },
     { 0, 0 },
     { 0, 0 },
@@ -1285,7 +1285,7 @@ u_char gLargeFontGlyphs[128][2] = {
     { 0, 0 },
     { 0, 0 },
 };
-u_char gSmallFontGlyphs[128][2] = {
+FontGlyph gSmallFontGlyphs[128] = {
     { 0x00, 0x00 },
     { 0x00, 0x00 },
     { 0x00, 0x00 },

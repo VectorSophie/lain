@@ -10,10 +10,12 @@ char *format;
 unsigned long first, second, third;
 {
     va_list ap;
+    unsigned long *args;
 
     va_start(ap, format);
-    ((unsigned long *)ap)[0] = first;
-    ((unsigned long *)ap)[1] = second;
-    ((unsigned long *)ap)[2] = third;
+    args = (unsigned long *)ap;
+    args[0] = first;
+    args[1] = second;
+    args[2] = third;
     return prnt(1, (const signed char *)format, ap);
 }

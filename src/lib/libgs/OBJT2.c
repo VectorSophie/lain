@@ -7,6 +7,17 @@
 #include <libgs.h>
 #include <stdio.h>
 
+typedef struct {
+    u_short count;
+    union {
+        u_short flagMode;
+        struct {
+            u_char flag;
+            u_char mode;
+        } byte;
+    } attr;
+} TmdPrimHeader;
+
 PACKET *GsTMDfastF3L(), *GsTMDfastF3LFG(), *GsTMDfastF3NL(), *GsTMDfastNF3();
 PACKET *GsTMDfastG3L(), *GsTMDfastG3LFG(), *GsTMDfastG3NL(), *GsTMDfastNG3();
 PACKET *GsTMDfastTF3L(), *GsTMDfastTF3LFG(), *GsTMDfastTF3NL(), *GsTMDfastTNF3();
@@ -107,10 +118,10 @@ void GsSortObject4(GsDOBJ2 *objp, GsOT *ot, int shift, u_long *scratch)
     vertop = tmd->vertop;
     nortop = tmd->nortop;
     while (primn) {
-        int code = ((u_char *)primtop)[3] & 0xfd;
+        int code = ((TmdPrimHeader *)primtop)->attr.byte.mode & 0xfd;
         switch (code) {
         case GPU_COM_F3:
-            if (((u_short *)primtop)[1] & GsTMDFlagGRD) {
+            if (((TmdPrimHeader *)primtop)->attr.flagMode & GsTMDFlagGRD) {
                 GsOUT_PACKET_P = GsFCALL4.f3g[lmode](primtop, vertop, nortop, GsOUT_PACKET_P, *(u_short *)primtop, shift, ot, scratch);
                 primn -= *(u_short *)primtop;
                 primtop += *(u_short *)primtop * 6;
@@ -126,7 +137,7 @@ void GsSortObject4(GsDOBJ2 *objp, GsOT *ot, int shift, u_long *scratch)
             primtop += *(u_short *)primtop * 6;
             break;
         case GPU_COM_G3:
-            if (((u_short *)primtop)[1] & GsTMDFlagGRD) {
+            if (((TmdPrimHeader *)primtop)->attr.flagMode & GsTMDFlagGRD) {
                 GsOUT_PACKET_P = GsFCALL4.g3g[lmode](primtop, vertop, nortop, GsOUT_PACKET_P, *(u_short *)primtop, shift, ot, scratch);
                 primn -= *(u_short *)primtop;
                 primtop += *(u_short *)primtop * 7;
@@ -142,7 +153,7 @@ void GsSortObject4(GsDOBJ2 *objp, GsOT *ot, int shift, u_long *scratch)
             primtop += *(u_short *)primtop * 7;
             break;
         case GPU_COM_F4:
-            if (((u_short *)primtop)[1] & GsTMDFlagGRD) {
+            if (((TmdPrimHeader *)primtop)->attr.flagMode & GsTMDFlagGRD) {
                 GsOUT_PACKET_P = GsFCALL4.f4g[lmode](primtop, vertop, nortop, GsOUT_PACKET_P, *(u_short *)primtop, shift, ot, scratch);
                 primn -= *(u_short *)primtop;
                 primtop += *(u_short *)primtop * 8;
@@ -158,7 +169,7 @@ void GsSortObject4(GsDOBJ2 *objp, GsOT *ot, int shift, u_long *scratch)
             primtop += *(u_short *)primtop * 8;
             break;
         case GPU_COM_G4:
-            if (((u_short *)primtop)[1] & GsTMDFlagGRD) {
+            if (((TmdPrimHeader *)primtop)->attr.flagMode & GsTMDFlagGRD) {
                 GsOUT_PACKET_P = GsFCALL4.g4g[lmode](primtop, vertop, nortop, GsOUT_PACKET_P, *(u_short *)primtop, shift, ot, scratch);
                 primn -= *(u_short *)primtop;
                 primtop += *(u_short *)primtop * 9;

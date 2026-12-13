@@ -176,7 +176,7 @@ int RunP2Screen(void)
     LoadP2Screen();
     blink = 0;
     if (gP2NodesOpened == 63) {
-        PlaySound(30);
+        PlaySound(SFX_PROCEED);
     }
     for (;;) {
         DrawSync(0);

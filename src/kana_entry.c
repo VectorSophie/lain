@@ -21,11 +21,6 @@
 #include "system_menu.h"
 #include "text.h"
 
-extern u_char gRomajiVowels[];
-extern u_char gRomajiConsonants[];
-extern u_char gRomajiYVowels[];
-extern u_char gRomajiVoicedConsonants[];
-
 u_long *gStripTim = 0;
 u_int gStripScrollStep;
 
@@ -352,17 +347,17 @@ int RunStartScreen(void)
             case PAD_EVENT_UP:
             case PAD_EVENT_UP_LEFT:
             case PAD_EVENT_UP_RIGHT:
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 choice = 0;
                 break;
             case PAD_EVENT_DOWN:
             case PAD_EVENT_DOWN_LEFT:
             case PAD_EVENT_DOWN_RIGHT:
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 choice = 1;
                 break;
             case PAD_EVENT_CIRCLE:
-                PlaySound(0);
+                PlaySound(SFX_SELECT);
                 choosing = 0;
                 break;
             }
@@ -436,20 +431,20 @@ int RunStartScreen(void)
             case PAD_EVENT_UP_LEFT:
             case PAD_EVENT_LEFT:
             case PAD_EVENT_DOWN_LEFT:
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 choice = 0;
                 break;
             case PAD_EVENT_UP_RIGHT:
             case PAD_EVENT_RIGHT:
             case PAD_EVENT_DOWN_RIGHT:
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 choice = 1;
                 break;
             case PAD_EVENT_CIRCLE:
                 if (choice == 0) {
-                    PlaySound(26);
+                    PlaySound(SFX_CONFIRM);
                 } else {
-                    PlaySound(27);
+                    PlaySound(SFX_CANCEL);
                 }
                 choosing = 0;
                 break;
@@ -488,12 +483,12 @@ int RunStartScreen(void)
                     r = -r;
                     switch (r) {
                     case McErrCardNotExist:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         sub = MEMCARD_LOAD_ERR_NO_CARD;
                         waitCount = 60;
                         break;
                     case McErrCardInvalid:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         sub = MEMCARD_LOAD_ERR_INVALID;
                         waitCount = 60;
                         break;
@@ -501,7 +496,7 @@ int RunStartScreen(void)
                         sub = MEMCARD_LOAD_ACCEPT;
                         break;
                     case McErrNotFormat:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         sub = MEMCARD_LOAD_ERR_UNFORMATTED;
                         waitCount = 60;
                         break;
@@ -517,22 +512,22 @@ int RunStartScreen(void)
                     waitCount = 10;
                     break;
                 case McErrCardNotExist:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     sub = MEMCARD_LOAD_ERR_NO_CARD;
                     waitCount = 60;
                     break;
                 case McErrCardInvalid:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     sub = MEMCARD_LOAD_ERR_INVALID;
                     waitCount = 60;
                     break;
                 case McErrNotFormat:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     sub = MEMCARD_LOAD_ERR_UNFORMATTED;
                     waitCount = 60;
                     break;
                 case McErrFileNotExist:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     sub = MEMCARD_LOAD_ERR_NO_FILE;
                     waitCount = 60;
                     break;
@@ -562,7 +557,7 @@ int RunStartScreen(void)
                         case McErrCardNotExist:
                             sub = MEMCARD_LOAD_ACCEPT;
                             if (--waitCount == 0) {
-                                PlaySound(28);
+                                PlaySound(SFX_ALERT);
                                 sub = MEMCARD_LOAD_ERR_NO_CARD;
                                 waitCount = 60;
                                 CloseMemCardFile();
@@ -571,7 +566,7 @@ int RunStartScreen(void)
                             FreeHeapBlock(buf);
                             break;
                         case McErrCardInvalid:
-                            PlaySound(28);
+                            PlaySound(SFX_ALERT);
                             sub = MEMCARD_LOAD_ERR_INVALID;
                             waitCount = 60;
                             FreeHeapBlock(buf);
@@ -879,8 +874,8 @@ int InitKanaEntry(KanaEntry *menu)
         menu->tiles[i].h = 16;
         menu->tiles[i].rotateX = 0;
         menu->tiles[i].rotateY = 0;
-        menu->tiles[i].x = gKanaTilePositions[i][0];
-        menu->tiles[i].y = gKanaTilePositions[i][1];
+        menu->tiles[i].x = gKanaTilePositions[i].x;
+        menu->tiles[i].y = gKanaTilePositions[i].y;
         menu->tiles[i].u = 0;
         menu->tiles[i].v = 8;
         menu->tiles[i].r = 128;
@@ -1365,11 +1360,11 @@ int RunKanaEntryMenu(KanaEntry *menu)
             }
             break;
         case PAD_EVENT_CIRCLE:
-            PlaySound(0);
+            PlaySound(SFX_SELECT);
             ApplySelectedKana(menu);
             break;
         case PAD_EVENT_CROSS:
-            PlaySound(27);
+            PlaySound(SFX_CANCEL);
             if (menu->count != 0) {
                 if (menu->count > 0) {
                     menu->count--;
@@ -1380,7 +1375,7 @@ int RunKanaEntryMenu(KanaEntry *menu)
             break;
         case PAD_EVENT_START:
             if (menu->count != 0) {
-                PlaySound(30);
+                PlaySound(SFX_PROCEED);
                 return 1;
             }
             break;
@@ -1558,7 +1553,7 @@ u_char gKanaCellShades[84] = {
     32, 32, 32, 24, 24, 24, 24, 24, 24, 24, 24, 24,
     16, 16, 16, 16, 16, 16, 16, 16, 16, 0, 0, 0,
 };
-u_char gKanaTilePositions[8][2] = {
+SpritePosition8 gKanaTilePositions[8] = {
     { 135, 99 },
     { 164, 77 },
     { 205, 77 },

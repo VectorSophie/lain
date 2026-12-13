@@ -47,22 +47,22 @@ int IsNodeVisible(int id)
     unsigned int flags;
     short progress;
 
-    if (((u_char *)&node->flags)[3] & NODE_FLAG_BYTE3_SHOWN) {
-        if (gCurrentDisc != 1 && (((u_char *)&node->gridPos)[1] >> 7) != 0) {
+    if (node->flags.bytes.stateAndThreshold & NODE_STATE_SHOWN) {
+        if (gCurrentDisc != 1 && (node->gridPos.bytes.discAndRow >> 7) != 0) {
             return 0;
         }
-        flags = gNodes[id].flags;
+        flags = gNodes[id].flags.value;
         if (((flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) == NODE_KIND_UPGRADE &&
             (int)((flags >> NODE_FLAG_UPGRADE_SHIFT) & NODE_FLAG_UPGRADE_MASK) < gUpgradesApplied) {
             return 0;
         }
         progress = gEndRollCount;
         if (progress != 0) {
-            int threshold = gNodes[id].flags >> NODE_FLAG_THRESHOLD_SHIFT;
+            int threshold = gNodes[id].flags.value >> NODE_FLAG_THRESHOLD_SHIFT;
             if (progress + 1 >= threshold) {
                 return 1;
             }
-        } else if (progress >= (int)(gNodes[id].flags >> NODE_FLAG_THRESHOLD_SHIFT)) {
+        } else if (progress >= (int)(gNodes[id].flags.value >> NODE_FLAG_THRESHOLD_SHIFT)) {
             return 1;
         }
     }
@@ -90,7 +90,7 @@ void BuildNodeGrid(void)
         }
     }
     for (i = 0; i < NODE_COUNT; i++) {
-        gridPos = gNodes[i].gridPos;
+        gridPos = gNodes[i].gridPos.value;
         cell = gridPos & 7;
         row = (short)gridPos >> 3 & 0xfff;
         if (((short)gridPos < 0) == gCurrentDisc && row > 0) {
@@ -99,8 +99,8 @@ void BuildNodeGrid(void)
             cell += row % 3 * 8;
             if (IsNodeVisible(i) != 0) {
                 gGridCells[level][cell].nodeIndex = i;
-                gGridCells[level][cell].modelType = gNodeKindModelTypes[(gNodes[i].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK];
-                if ((gNodes[i].flags >> NODE_FLAG_OPENED_BIT) & 1) {
+                gGridCells[level][cell].modelType = gNodeKindModelTypes[(gNodes[i].flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK];
+                if ((gNodes[i].flags.value >> NODE_FLAG_OPENED_BIT) & 1) {
                     gGridCells[level][cell].modelType += 8;
                 }
             }
@@ -154,36 +154,36 @@ void MarkNodeOpened(int id, int soundPlayed)
     int level;
     int row;
 
-    if (((gNodes[id].flags >> NODE_FLAG_OPENED_BIT) & 1) == 0) {
-        gNodes[id].flags |= NODE_FLAG_OPENED;
+    if (((gNodes[id].flags.value >> NODE_FLAG_OPENED_BIT) & 1) == 0) {
+        gNodes[id].flags.value |= NODE_FLAG_OPENED;
         for (i = 0; i < NODE_COUNT; i++) {
             node = &gNodes[i];
             if (node->unlockedBy == id) {
-                gridPos = node->gridPos;
+                gridPos = node->gridPos.value;
                 cell = gridPos & 7;
                 row = (gridPos >> 3) & 0xfff;
                 disc = (gridPos >> 15) & 1;
                 if (row > 0) {
-                    node->flags |= NODE_FLAG_SHOWN;
+                    node->flags.value |= NODE_FLAG_SHOWN;
                     if (disc == gCurrentDisc) {
                         row--;
                         level = row / 3;
                         cell += (row % 3) * 8;
                         if (gGridCells[level][cell].nodeIndex < 0 && IsNodeVisible(i) != 0) {
                             if (soundPlayed == 0) {
-                                PlaySound(31);
+                                PlaySound(SFX_CELL_APPEAR);
                                 soundPlayed = 1;
                             }
                             gGridCells[level][cell].nodeIndex = i;
-                            gGridCells[level][cell].modelType = gNodeKindModelTypes[(node->flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK];
+                            gGridCells[level][cell].modelType = gNodeKindModelTypes[(node->flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK];
                             RebuildCellModel(level, cell);
                         }
                     }
                 }
             }
         }
-        if (((gNodes[id].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) - NODE_KIND_UPGRADE < 3) {
-            gNodes[id].flags &= ~NODE_FLAG_SHOWN;
+        if (((gNodes[id].flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) - NODE_KIND_UPGRADE < 3) {
+            gNodes[id].flags.value &= ~NODE_FLAG_SHOWN;
         }
     }
 }
@@ -196,7 +196,7 @@ int PickCursorClipSet(void)
     entry = gGridCells[level][entry].nodeIndex;
 
     if (entry >= 0) {
-        unsigned int flags = gNodes[entry].flags;
+        unsigned int flags = gNodes[entry].flags.value;
         if (gEndRollCount >= (int)(flags >> NODE_FLAG_THRESHOLD_SHIFT)) {
             int required = (flags >> NODE_FLAG_UPGRADE_SHIFT) & NODE_FLAG_UPGRADE_MASK;
             if (required <= gUpgradesApplied) {
@@ -214,7 +214,7 @@ int IsCursorNodeMedia(void)
     short rowInLevel = gCursorRow % 3;
     int index = gCursorColumn + rowInLevel * 8;
     index = gGridCells[level][index].nodeIndex;
-    return (int)((gNodes[index].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) < NODE_KIND_UPGRADE;
+    return (int)((gNodes[index].flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) < NODE_KIND_UPGRADE;
 }
 
 void ResetNodeStates(void)
@@ -222,7 +222,7 @@ void ResetNodeStates(void)
     int i;
 
     for (i = 0; i < NODE_COUNT; ++i) {
-        unsigned int flags = gNodes[i].flags & ~NODE_FLAG_OPENED;
-        gNodes[i].flags = (flags & ~NODE_FLAG_SHOWN) | (((flags >> NODE_FLAG_INITIAL_SHOWN_BIT) & 1) << NODE_FLAG_SHOWN_BIT);
+        unsigned int flags = gNodes[i].flags.value & ~NODE_FLAG_OPENED;
+        gNodes[i].flags.value = (flags & ~NODE_FLAG_SHOWN) | (((flags >> NODE_FLAG_INITIAL_SHOWN_BIT) & 1) << NODE_FLAG_SHOWN_BIT);
     }
 }

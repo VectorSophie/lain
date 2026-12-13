@@ -22,7 +22,8 @@ typedef struct {
 } RotatedCoordinate;
 
 typedef struct {
-    GsCOORDINATE2 coord[2];
+    GsCOORDINATE2 head;
+    GsCOORDINATE2 tail;
     SVECTOR rot;
 } RotatedCoordinatePair;
 
@@ -108,12 +109,12 @@ void SetViewMode(int mode);
 void DisableFog(void);
 void InitModelCoordinate(Model *model);
 void UpdateModelMatrix(Model *model);
-void UpdateCoordinatePairMatrices(void *data);
+void UpdateCoordinatePairMatrices(RotatedCoordinatePair *pair);
 void UploadTim(u_long *tim);
 void SetModelTmd(u_long *tmd, Model *model);
 void LinkModelObjects(Model *model, GsCOORDINATE2 *parent);
-void InitChildCoordinatePair(void *data, GsCOORDINATE2 *parent);
-void ProjectCoordinatePairToScreen(GsCOORDINATE2 *coord, short *from, short *to);
+void InitChildCoordinatePair(RotatedCoordinatePair *pair, GsCOORDINATE2 *parent);
+void ProjectCoordinatePairToScreen(RotatedCoordinatePair *pair, short *from, short *to);
 void InitPointDeltas(const SVECTOR *target, const SVECTOR *points, short steps, unsigned int count);
 void EvalBezier(int n, double (*points)[3], double *out, double t);
 int ProjectModelToScreen(Model *model, DVECTOR *screen);

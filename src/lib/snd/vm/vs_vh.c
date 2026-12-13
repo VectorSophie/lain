@@ -4,6 +4,11 @@
 
 #define VAB_FORM_MAGIC 0x564142
 
+typedef struct {
+    unsigned short even;
+    unsigned short odd;
+} VabAddrPair;
+
 static long VabFixedAddress(unsigned long size, unsigned long sbaddr, short vabid);
 
 short SsVabOpenHeadSticky(unsigned char *addr, short vabid, unsigned long sbaddr)
@@ -128,9 +133,9 @@ short _SsVabOpenHeadWithMode(unsigned char *addr, short vabid, VabAlloc alloc, u
     for (i = 0; i <= vs; i++) {
         total += vag_size[i];
         if ((i & 1) == 0) {
-            ((unsigned short *)&pg[i / 2].reserved2)[0] = (start_addr + total) >> 3;
+            ((VabAddrPair *)&pg[i / 2].reserved2)->even = (start_addr + total) >> 3;
         } else {
-            ((unsigned short *)&pg[i / 2].reserved2)[1] = (start_addr + total) >> 3;
+            ((VabAddrPair *)&pg[i / 2].reserved2)->odd = (start_addr + total) >> 3;
         }
     }
     _svm_vab_total[id] = total;

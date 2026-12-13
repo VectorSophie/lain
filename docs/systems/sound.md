@@ -39,6 +39,11 @@ body of `InitSound` is inside `if (reset == 0)`. The bank and the sequences load
 
 ## Effects
 
+`SoundEffectId` in `include/sound.h` names programs by their uses, not by sample number. For example,
+`SFX_CURSOR_MOVE` also starts a caption transition, `SFX_PROCEED` accompanies both kana acceptance and
+screen transitions, and `SFX_CELL_APPEAR` also plays at the end of two refusal animations. Zero selects
+`SFX_SELECT` in a direct call but means no cue in a clip slot.
+
 An effect is a program of the one bank, keyed on at note 60 and full volume on both sides
 (`SsUtKeyOn(gVabId, program, 0, 60, 0, 127, 127)`); LIBSND chooses the voice. There are two ways of playing one:
 

@@ -839,7 +839,7 @@ retry:
     case PAD_EVENT_CIRCLE:
         gOpenClipSet = PickCursorClipSet();
         if (gOpenClipSet >= 0) {
-            PlaySound(0);
+            PlaySound(SFX_SELECT);
             gClipLoadRequested = LoadNodeOpenClips(gOpenClipSet);
             gGridMenuReturnState = gGridMenuState;
             switch (gGridMenuState) {
@@ -853,7 +853,7 @@ retry:
         UpdateCaption(0);
         return;
     case PAD_EVENT_TRIANGLE:
-        PlaySound(7);
+        PlaySound(SFX_SYSTEM_MENU_OPEN);
         gClipLoadRequested = LoadSystemMenuClip();
         gGridMenuReturnState = gGridMenuState;
         switch (gGridMenuState) {
@@ -1167,7 +1167,7 @@ int RunGridMenu(void)
                 ClearImage(&idleDispRect, 0, 0, 0);
                 FreeIdleClips();
                 FadeOutMusic();
-                PlaySound(30);
+                PlaySound(SFX_PROCEED);
                 PlayIdleMedia();
                 gGridMenuState = gGridMenuReturnState;
                 FadeInMusic();
@@ -1225,7 +1225,7 @@ int RunGridMenu(void)
                     FreeIdleClips();
                     InitTileGrid("", 351);
                     /* In: bit 27 signals an end-roll node; out: 1-based chosen word slot (0 if none). */
-                    endRollOrWord = (gNodes[gGridCells[level][cell].nodeIndex].flags >> NODE_FLAG_END_ROLL_BIT) & 1;
+                    endRollOrWord = (gNodes[gGridCells[level][cell].nodeIndex].flags.value >> NODE_FLAG_END_ROLL_BIT) & 1;
                     playResult = RunMediaPlayer(gNodes[gGridCells[level][cell].nodeIndex].track, &endRollOrWord, gNodes[gGridCells[level][cell].nodeIndex].imageParts);
                     gSkipInputFrames = 2;
                     gOpeningNode = 0;
@@ -1284,7 +1284,7 @@ int RunGridMenu(void)
                             gCursorRow = level * 3 + cell / 8;
                             gShowClipFrame = 0;
                         } else {
-                            PlaySound(28);
+                            PlaySound(SFX_ALERT);
                             gGridMenuReturnState = gGridMenuState;
                             gGridMenuState = GRID_MENU_NO_SHARED_NODE;
                             gOpeningNode = 0;
@@ -1293,7 +1293,7 @@ int RunGridMenu(void)
                         gOpeningNode = 0;
                     }
                 } else {
-                    int itemKind = (gNodes[gGridCells[level][cell].nodeIndex].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK;
+                    int itemKind = (gNodes[gGridCells[level][cell].nodeIndex].flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK;
                     switch (itemKind) {
                     case NODE_KIND_UPGRADE:
                         if (RunUpgradeScreen() != 0) {
@@ -1783,7 +1783,7 @@ int RunGridMenu(void)
             if (gGridMenuStep == 0) {
                 gSceneCommand = SCENE_CMD_TILT_UP;
                 gGridMenuStep++;
-                PlaySound(29);
+                PlaySound(SFX_GRID_TILT);
             } else if (gGridBusy == 0) {
                 gGridMenuState = GRID_MENU_TILTED_UP;
                 gSceneCommand = SCENE_CMD_NONE;
@@ -1805,7 +1805,7 @@ int RunGridMenu(void)
             if (gGridMenuStep == 0) {
                 gSceneCommand = SCENE_CMD_TILT_DOWN;
                 gGridMenuStep++;
-                PlaySound(29);
+                PlaySound(SFX_GRID_TILT);
             } else if (gGridBusy == 0) {
                 gGridMenuState = GRID_MENU_REST;
                 gSceneCommand = SCENE_CMD_NONE;
@@ -1827,7 +1827,7 @@ int RunGridMenu(void)
             if (gGridMenuStep == 0) {
                 gSceneCommand = SCENE_CMD_TILT_DOWN;
                 gGridMenuStep++;
-                PlaySound(29);
+                PlaySound(SFX_GRID_TILT);
             } else if (gGridBusy == 0) {
                 gGridMenuState = GRID_MENU_TILTED_DOWN;
                 gSceneCommand = SCENE_CMD_NONE;
@@ -1849,7 +1849,7 @@ int RunGridMenu(void)
             if (gGridMenuStep == 0) {
                 gSceneCommand = SCENE_CMD_TILT_UP;
                 gGridMenuStep++;
-                PlaySound(29);
+                PlaySound(SFX_GRID_TILT);
             } else if (gGridBusy == 0) {
                 gGridMenuState = GRID_MENU_REST;
                 gSceneCommand = SCENE_CMD_NONE;
@@ -1899,7 +1899,7 @@ int RunGridMenu(void)
                         break;
                     }
                     nextState = 1;
-                    PlaySound(6);
+                    PlaySound(SFX_COLUMN_TURN_START);
                 }
             } else if (PlayColumnTurnClips() == 0) {
                 nextState = gGridMenuState;
@@ -1947,11 +1947,11 @@ int RunGridMenu(void)
                     switch (gGridMenuState) {
                     case GRID_MENU_LEVEL_UP:
                         gSceneCommand = SCENE_CMD_LEVEL_UP;
-                        PlaySound(4);
+                        PlaySound(SFX_LEVEL_UP);
                         break;
                     case GRID_MENU_LEVEL_DOWN:
                         gSceneCommand = SCENE_CMD_LEVEL_DOWN;
-                        PlaySound(5);
+                        PlaySound(SFX_LEVEL_DOWN);
                         break;
                     }
                     nextState = 1;

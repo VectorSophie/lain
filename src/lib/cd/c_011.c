@@ -11,7 +11,19 @@
 static volatile u_long *CDROM_DELAY = (volatile u_long *)CDROM_DELAY_ADDR;
 static volatile u_long *COM_DELAY = (volatile u_long *)COM_DELAY_ADDR;
 static volatile u_long *DMA_DPCR = (volatile u_long *)DMA_DPCR_ADDR;
-static volatile u_long *DICR = (volatile u_long *)DMA_DICR_ADDR;
+
+/* Channel enables are updated with a byte store, leaving the write-one-to-clear
+ * interrupt flags alone. The following readback spans the entire register. */
+typedef union {
+	volatile u_long word;
+	struct {
+		u_short control;
+		volatile u_char enables;
+		u_char flags;
+	} bytes;
+} DmaInterruptControl;
+
+static DmaInterruptControl *DICR = (DmaInterruptControl *)DMA_DICR_ADDR;
 static volatile u_long *DMA1_CHCR = (volatile u_long *)DMA1_CHCR_ADDR;
 /* of the nine pointers from here only DMA3_CHCR is read: nothing reads the other eight (32 bytes) */
 static volatile u_long *DMA1_MADR = (volatile u_long *)DMA1_MADR_ADDR;
@@ -61,7 +73,7 @@ void StCdInterrupt(void)
 		return;
 	}
 
-	HeaderArea = (volatile u_short *)(StRingAddr + StRingIdx1 * HEADER_SIZE);
+	HeaderArea = (u_short *)(StRingAddr + StRingIdx1 * HEADER_SIZE);
 	if (HeaderArea[StSTATUS] != StFREE) {
 		if (StEmu_Addr)
 			StEmu_Idx++;
@@ -173,7 +185,7 @@ void StCdInterrupt(void)
 			StRingIdx1 = 0;
 			for (i = 0; i < HEADER_SIZE; i++)
 				StRingAddr[i] = ((u_long *)HeaderArea)[i];
-			HeaderArea = (volatile u_short *)StRingAddr;
+			HeaderArea = (u_short *)StRingAddr;
 		}
 		StRingIdx2 = StRingIdx1;
 	}
@@ -247,15 +259,15 @@ static void dma_execute(int ch, u_long addr, u_long bcount, u_long bsize, u_long
 	}
 
 	if (intr == 1) {
-		irq_mask = ((u_char *)DICR)[2];
+		irq_mask = DICR->bytes.enables;
 		irq_mask |= 1 << ch;
-		((u_char *)DICR)[2] = irq_mask;
-		readback = *DICR;
+		DICR->bytes.enables = irq_mask;
+		readback = DICR->word;
 	} else {
-		irq_mask = ((u_char *)DICR)[2];
+		irq_mask = DICR->bytes.enables;
 		irq_mask &= ~(1 << ch);
-		((u_char *)DICR)[2] = irq_mask;
-		readback = *DICR;
+		DICR->bytes.enables = irq_mask;
+		readback = DICR->word;
 	}
 
 	/* Enable DMA channel ch in DPCR (bit ch * 4 + 3) */

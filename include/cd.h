@@ -9,6 +9,9 @@ typedef struct {
     int size;
 } FilePart;
 
+/* LIBCD defers a pending stream interrupt to LoadDecodedSlice. */
+extern u_long StCdIntrFlag;
+
 int InitCdRequests(void);
 void HandleCdReady(int status, u_char *result);
 int PollCdRequest(int handle);

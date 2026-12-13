@@ -17,12 +17,10 @@
 #include "sound.h"
 #include "ring_tmd.h"
 #include "vertical_bars.h"
-
+#include "tim_data.h"
 
 int gRingMotion;
 int gRingRippleMode;
-
-extern u_long gRingTimFlags[];
 
 int gBurstFrame;
 enum BurstState {
@@ -37,7 +35,6 @@ enum BurstState {
 };
 int gBurstState;
 
-extern u_long gRingTim[];
 int gRingRipplePhase;
 int gRingRippleShift;
 /* gRingUnusedShort: 2 bytes; zeroed in InitRing, nothing reads it. */
@@ -109,7 +106,7 @@ void StepRing(void)
     }
     gModels[7].object.attribute &= ~GsDOFF;
     RotateRingTimColumnsRight();
-    now = gVSyncCount;
+    now = gVSyncCount.ticks;
     if (now - gRingDipRollAt >= 3600) {
         gRingDipRollAt = now;
         if (gPointDeltaMode == POINT_DELTA_NONE && (rand() & 0x3000) && gSceneAnimation == SCENE_CMD_NONE && gRingMotion == RING_MOTION_IDLE) {
@@ -131,7 +128,7 @@ void StepRing(void)
         } else {
             gRingMotion = RING_MOTION_SETTLE_FROM_ABOVE;
             if (gRingSettleSoundPending != 0) {
-                PlaySound(10);
+                PlaySound(SFX_RING_SETTLE);
                 gRingSettleSoundPending = 0;
             }
         }
@@ -317,7 +314,7 @@ void StepRing(void)
     }
     if (gRingRippleMode == RING_RIPPLE_WAVE) {
         if (gRingRippleShift >= 5) {
-            now = gVSyncCount;
+            now = gVSyncCount.ticks;
             if (now - gRingRippleDecayAt >= 30) {
                 gRingRippleDecayAt = now;
                 gRingRippleShift--;
@@ -349,7 +346,7 @@ void StepPieceBurst(void)
         RotateRingTimColumnsRight();
     }
     if (gBurstFrame == 51) {
-        PlaySound(23);
+        PlaySound(SFX_PIECE_BURST);
     }
     for (i = 0; i < 32; i++) {
         gModels[i + 8].object.attribute &= ~GsDOFF;
@@ -523,9 +520,6 @@ void CopyPoints(SVECTOR *dst, const SVECTOR *src, int count)
     }
 }
 
-extern u_long gHorizonTim[];
-
-extern u_long gHorizonTimFlags[];
 GsSPRITE gHorizonSprites[10];
 Streak gStreaks[100];
 int gStreakUnusedWord; /* 4 bytes; zeroed in InitHorizonAndStreaks, nothing reads it. */
@@ -568,9 +562,6 @@ void StartPointMorph(const SVECTOR *points, unsigned int mode, int steps)
     gPointDeltaMode = mode;
     InitPointDeltas(target, points, (short)(steps - 1), 64);
 }
-
-extern u_long gQuadTim[];
-extern u_long gQuadTimFlags[];
 
 void InitTexturedQuad(void)
 {
@@ -845,28 +836,28 @@ void InitVerticalStreak(Streak *rec)
     u_int k;
     short n;
 
-    InitChildCoordinatePair(rec, &gModels[1].coord);
+    InitChildCoordinatePair(&rec->endpoints, &gModels[1].coord);
     rec->start.vx = gVerticalStreakXs[rand() & 0xf];
     rec->start.vy = 500;
     rec->start.vz = gVerticalStreakZs[rand() & 0xf];
-    rec->head.coord.t[0] = rec->start.vx;
-    rec->head.coord.t[1] = rec->start.vy;
-    rec->head.coord.t[2] = rec->start.vz;
+    rec->endpoints.head.coord.t[0] = rec->start.vx;
+    rec->endpoints.head.coord.t[1] = rec->start.vy;
+    rec->endpoints.head.coord.t[2] = rec->start.vz;
     rec->end.vx = rec->start.vx;
     rec->end.vy = -20000;
     rec->end.vz = rec->start.vz;
-    rec->tail.coord.t[0] = rec->head.coord.t[0];
-    rec->tail.coord.t[1] = rec->head.coord.t[1];
-    rec->tail.coord.t[2] = rec->head.coord.t[2];
-    UpdateCoordinatePairMatrices(rec);
+    rec->endpoints.tail.coord.t[0] = rec->endpoints.head.coord.t[0];
+    rec->endpoints.tail.coord.t[1] = rec->endpoints.head.coord.t[1];
+    rec->endpoints.tail.coord.t[2] = rec->endpoints.head.coord.t[2];
+    UpdateCoordinatePairMatrices(&rec->endpoints);
     rec->line.attribute = GsALON | GsAONE;
     k = rand() & 0x300;
-    rec->r = gStreakColors[k >> 8][0];
-    rec->g = gStreakColors[k >> 8][1];
-    rec->b = gStreakColors[k >> 8][2];
-    rec->line.r0 = gStreakColors[k >> 8][0];
-    rec->line.g0 = gStreakColors[k >> 8][1];
-    rec->line.b0 = gStreakColors[k >> 8][2];
+    rec->color.r = gStreakColors[k >> 8].r;
+    rec->color.g = gStreakColors[k >> 8].g;
+    rec->color.b = gStreakColors[k >> 8].b;
+    rec->line.r0 = gStreakColors[k >> 8].r;
+    rec->line.g0 = gStreakColors[k >> 8].g;
+    rec->line.b0 = gStreakColors[k >> 8].b;
     rec->line.r1 = rec->line.g1 = rec->line.b1 = 0;
     n = rand() & 0x7ff;
     if (n < 500) {
@@ -882,35 +873,35 @@ void InitVerticalStreak(Streak *rec)
 
 void InitPathStreak(Streak *rec, SVECTOR *path)
 {
-    u_char *color;
+    StreakColor *color;
     short n;
-    u_char (*palette)[3];
+    StreakColor *palette;
     u_int choice;
 
-    InitChildCoordinatePair(rec, &gModels[1].coord);
+    InitChildCoordinatePair(&rec->endpoints, &gModels[1].coord);
     rec->start.vx = path[1].vx;
     rec->start.vy = gPathStreakHeights[rand() & 0xf];
     rec->start.vz = path[1].vz - gView.vpz;
     rec->end.vx = path[0].vx;
     rec->end.vy = path[0].vy;
     rec->end.vz = path[0].vz;
-    rec->head.coord.t[0] = rec->start.vx;
-    rec->head.coord.t[1] = rec->start.vy;
-    rec->head.coord.t[2] = rec->start.vz;
-    rec->tail.coord.t[0] = rec->head.coord.t[0];
-    rec->tail.coord.t[1] = rec->head.coord.t[1];
-    rec->tail.coord.t[2] = rec->head.coord.t[2];
-    UpdateCoordinatePairMatrices(rec);
+    rec->endpoints.head.coord.t[0] = rec->start.vx;
+    rec->endpoints.head.coord.t[1] = rec->start.vy;
+    rec->endpoints.head.coord.t[2] = rec->start.vz;
+    rec->endpoints.tail.coord.t[0] = rec->endpoints.head.coord.t[0];
+    rec->endpoints.tail.coord.t[1] = rec->endpoints.head.coord.t[1];
+    rec->endpoints.tail.coord.t[2] = rec->endpoints.head.coord.t[2];
+    UpdateCoordinatePairMatrices(&rec->endpoints);
     rec->line.attribute = GsALON | GsAONE;
     choice = rand() & 0x300;
     palette = gStreakColors;
-    color = palette[choice >> 8];
-    rec->r = color[0];
-    rec->g = color[1];
-    rec->b = color[2];
-    rec->line.r0 = color[0];
-    rec->line.g0 = color[1];
-    rec->line.b0 = color[2];
+    color = &palette[choice >> 8];
+    rec->color.r = color->r;
+    rec->color.g = color->g;
+    rec->color.b = color->b;
+    rec->line.r0 = color->r;
+    rec->line.g0 = color->g;
+    rec->line.b0 = color->b;
     rec->line.r1 = rec->line.g1 = rec->line.b1 = 0;
     n = rand() & 0x3ff;
     if (n < 200) {
@@ -932,20 +923,20 @@ void StepStreakNegXNegZ(Streak *rec)
     short *from;
     u_char r, g, b;
 
-    if (rec->end.vx < rec->head.coord.t[0] && rec->end.vz < rec->head.coord.t[2]) {
-        rec->head.coord.t[0] -= rec->speed;
-        rec->head.coord.t[2] -= rec->speed;
+    if (rec->end.vx < rec->endpoints.head.coord.t[0] && rec->end.vz < rec->endpoints.head.coord.t[2]) {
+        rec->endpoints.head.coord.t[0] -= rec->speed;
+        rec->endpoints.head.coord.t[2] -= rec->speed;
     } else {
-        rec->head.coord.t[0] = rec->start.vx;
-        rec->head.coord.t[1] = gPathStreakHeights[rand() & 15];
-        r = rec->r;
+        rec->endpoints.head.coord.t[0] = rec->start.vx;
+        rec->endpoints.head.coord.t[1] = gPathStreakHeights[rand() & 15];
+        r = rec->color.r;
         z = rec->start.vz - gView.vpz;
-        b = rec->b;
+        b = rec->color.b;
         rec->line.r0 = r;
-        g = rec->g;
+        g = rec->color.g;
         rec->line.g0 = g;
         rec->line.b0 = b;
-        rec->head.coord.t[2] = z;
+        rec->endpoints.head.coord.t[2] = z;
         speed = rand() & 1023;
         if (speed < 200) {
             speed = 200;
@@ -957,12 +948,12 @@ void StepStreakNegXNegZ(Streak *rec)
         }
         rec->length = length;
     }
-    rec->tail.coord.t[0] = rec->head.coord.t[0] + rec->length;
-    rec->tail.coord.t[1] = rec->head.coord.t[1];
-    rec->tail.coord.t[2] = rec->head.coord.t[2] + rec->length;
-    UpdateCoordinatePairMatrices(rec);
+    rec->endpoints.tail.coord.t[0] = rec->endpoints.head.coord.t[0] + rec->length;
+    rec->endpoints.tail.coord.t[1] = rec->endpoints.head.coord.t[1];
+    rec->endpoints.tail.coord.t[2] = rec->endpoints.head.coord.t[2] + rec->length;
+    UpdateCoordinatePairMatrices(&rec->endpoints);
     from = &rec->line.x0;
-    ProjectCoordinatePairToScreen(&rec->head, from, &rec->line.x1);
+    ProjectCoordinatePairToScreen(&rec->endpoints, from, &rec->line.x1);
     if (IsPointOffScreen(from, 100) == 0) {
         GsSortGLine(&rec->line, &gOt[gActiveBuffer], 700);
     }
@@ -977,21 +968,21 @@ void StepStreakPosXNegZ(Streak *rec)
     short *from;
     u_char r, g, b;
 
-    if (rec->head.coord.t[0] < rec->end.vx && rec->end.vz < rec->head.coord.t[2]) {
-        rec->head.coord.t[0] += rec->speed;
-        rec->head.coord.t[2] -= rec->speed;
+    if (rec->endpoints.head.coord.t[0] < rec->end.vx && rec->end.vz < rec->endpoints.head.coord.t[2]) {
+        rec->endpoints.head.coord.t[0] += rec->speed;
+        rec->endpoints.head.coord.t[2] -= rec->speed;
     } else {
-        rec->head.coord.t[0] = rec->start.vx;
+        rec->endpoints.head.coord.t[0] = rec->start.vx;
         random = rand();
-        rec->head.coord.t[1] = gPathStreakHeights[random & 15];
+        rec->endpoints.head.coord.t[1] = gPathStreakHeights[random & 15];
         z = rec->start.vz - gView.vpz;
-        r = rec->r;
-        g = rec->g;
-        b = rec->b;
+        r = rec->color.r;
+        g = rec->color.g;
+        b = rec->color.b;
         rec->line.r0 = r;
         rec->line.g0 = g;
         rec->line.b0 = b;
-        rec->head.coord.t[2] = z;
+        rec->endpoints.head.coord.t[2] = z;
         speed = rand() & 1023;
         if (speed < 200) {
             speed = 200;
@@ -1003,12 +994,12 @@ void StepStreakPosXNegZ(Streak *rec)
         }
         rec->length = length;
     }
-    rec->tail.coord.t[0] = rec->head.coord.t[0] - rec->length;
-    rec->tail.coord.t[1] = rec->head.coord.t[1];
-    rec->tail.coord.t[2] = rec->head.coord.t[2] + rec->length;
-    UpdateCoordinatePairMatrices(rec);
+    rec->endpoints.tail.coord.t[0] = rec->endpoints.head.coord.t[0] - rec->length;
+    rec->endpoints.tail.coord.t[1] = rec->endpoints.head.coord.t[1];
+    rec->endpoints.tail.coord.t[2] = rec->endpoints.head.coord.t[2] + rec->length;
+    UpdateCoordinatePairMatrices(&rec->endpoints);
     from = &rec->line.x0;
-    ProjectCoordinatePairToScreen(&rec->head, from, &rec->line.x1);
+    ProjectCoordinatePairToScreen(&rec->endpoints, from, &rec->line.x1);
     if (IsPointOffScreen(from, 100) == 0) {
         GsSortGLine(&rec->line, &gOt[gActiveBuffer], 700);
     }
@@ -1025,19 +1016,19 @@ void StepVerticalStreak(Streak *rec)
     u_char g;
     u_char b;
 
-    if (rec->end.vy < rec->head.coord.t[1]) {
-        rec->head.coord.t[1] -= rec->speed;
+    if (rec->end.vy < rec->endpoints.head.coord.t[1]) {
+        rec->endpoints.head.coord.t[1] -= rec->speed;
     } else {
         random = rand();
         x = gVerticalStreakXs[random & 0xf];
-        rec->head.coord.t[1] = 500;
-        rec->head.coord.t[0] = x;
+        rec->endpoints.head.coord.t[1] = 500;
+        rec->endpoints.head.coord.t[0] = x;
         random = rand();
         z = gVerticalStreakZs[random & 0xf];
-        r = rec->r;
-        g = rec->g;
-        b = rec->b;
-        rec->head.coord.t[2] = z;
+        r = rec->color.r;
+        g = rec->color.g;
+        b = rec->color.b;
+        rec->endpoints.head.coord.t[2] = z;
         rec->line.r0 = r;
         rec->line.g0 = g;
         rec->line.b0 = b;
@@ -1053,13 +1044,13 @@ void StepVerticalStreak(Streak *rec)
         }
         rec->length = n;
     }
-    rec->tail.coord.t[0] = rec->head.coord.t[0];
-    rec->tail.coord.t[1] = rec->head.coord.t[1] + rec->length;
-    rec->tail.coord.t[2] = rec->head.coord.t[2];
-    UpdateCoordinatePairMatrices(rec);
-    if (rec->head.coord.t[1] > gView.vpy) {
+    rec->endpoints.tail.coord.t[0] = rec->endpoints.head.coord.t[0];
+    rec->endpoints.tail.coord.t[1] = rec->endpoints.head.coord.t[1] + rec->length;
+    rec->endpoints.tail.coord.t[2] = rec->endpoints.head.coord.t[2];
+    UpdateCoordinatePairMatrices(&rec->endpoints);
+    if (rec->endpoints.head.coord.t[1] > gView.vpy) {
         from = &rec->line.x0;
-        ProjectCoordinatePairToScreen(&rec->head, from, &rec->line.x1);
+        ProjectCoordinatePairToScreen(&rec->endpoints, from, &rec->line.x1);
         if (IsPointOffScreen(from, 500) == 0) {
             GsSortGLine(&rec->line, &gOt[gActiveBuffer], 700);
         }
@@ -1519,7 +1510,7 @@ SVECTOR gSmallSpherePoints[84] = {
     { 53, 147, -30, 0 },
 };
 VECTOR gQuadOrbitPoint = { 200, 0, 150, 0 };
-u_char gStreakColors[4][3] = {
+StreakColor gStreakColors[4] = {
     { 0x00, 0x00, 0xff },
     { 0x00, 0x00, 0x80 },
     { 0x40, 0x40, 0x40 },

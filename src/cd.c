@@ -7,6 +7,7 @@
 #include "media_player.h"
 
 #define CD_REQUEST_COUNT 24
+#define CD_SECTOR_BYTES 2048
 
 typedef struct {
     CdlFILE file; /* pos set by RequestNamedFileRead; nothing reads it */
@@ -275,10 +276,10 @@ void HandleCdReady(int status, u_char *result)
             readError = 1;
         }
         gCdLastSector = sector;
-        if (gCdReadRemaining >= 2048) {
-            CdGetSector(gCdReadDest, 512);
-            gCdReadDest = (char *)gCdReadDest + 2048;
-            gCdReadRemaining -= 2048;
+        if (gCdReadRemaining >= CD_SECTOR_BYTES) {
+            CdGetSector(gCdReadDest, CD_SECTOR_BYTES / 4);
+            gCdReadDest = (char *)gCdReadDest + CD_SECTOR_BYTES;
+            gCdReadRemaining -= CD_SECTOR_BYTES;
         } else {
             CdGetSector(gCdReadDest, (gCdReadRemaining + 3) / 4);
             gCdReadRemaining = 0;

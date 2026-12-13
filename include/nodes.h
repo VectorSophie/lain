@@ -29,8 +29,20 @@ typedef struct {
     short words[3];
     short imageParts[3];
     short track;
-    unsigned short gridPos;
-    unsigned int flags;
+    /* IsNodeVisible reads just the high byte of each little-endian field. */
+    union {
+        unsigned short value;
+        struct {
+            unsigned char rowAndColumn, discAndRow;
+        } bytes;
+    } gridPos;
+    union {
+        unsigned int value;
+        struct {
+            unsigned short low;
+            unsigned char kindAndUpgrade, stateAndThreshold;
+        } bytes;
+    } flags;
     unsigned short unlockedBy;
     short unused;
 } Node;
@@ -53,7 +65,7 @@ typedef struct {
 #define NODE_FLAG_THRESHOLD_SHIFT 28
 #define NODE_FLAG_SHOWN (1U << NODE_FLAG_SHOWN_BIT)
 #define NODE_FLAG_OPENED (1U << NODE_FLAG_OPENED_BIT)
-#define NODE_FLAG_BYTE3_SHOWN 1
+#define NODE_STATE_SHOWN (NODE_FLAG_SHOWN >> 24)
 
 extern Node gNodes[NODE_COUNT];
 

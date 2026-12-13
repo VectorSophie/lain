@@ -1,25 +1,22 @@
 #ifndef GRID_EFFECTS_H
 #define GRID_EFFECTS_H
 
-#include <sys/types.h>
-#include <libgte.h>
-#include <libgpu.h>
-#include <libgs.h>
+#include "graphics.h"
+
+typedef struct {
+    u_char r, g, b;
+} StreakColor;
 
 /* 212 bytes: a line from its head coordinate to its tail. The head moves by
    speed from start until it passes end; the tail trails it by length. */
 typedef struct {
-    GsCOORDINATE2 head;
-    GsCOORDINATE2 tail;
-    SVECTOR unused;             /* 8 bytes nothing reads */
+    RotatedCoordinatePair endpoints;
     GsGLINE line;
     SVECTOR start;
     SVECTOR end;
     short speed;
     short length;
-    u_char r;
-    u_char g;
-    u_char b;
+    StreakColor color;
 } Streak;
 
 enum RingMotion {
@@ -56,7 +53,7 @@ extern SVECTOR gRingDipPoints[64];
 extern SVECTOR gRingBentDownPoints[64];
 extern SVECTOR gRingBentUpPoints[64];
 extern VECTOR gQuadOrbitPoint;
-extern u_char gStreakColors[4][3];
+extern StreakColor gStreakColors[4];
 
 void InitRing(void);
 void InitPieceBurst(void);

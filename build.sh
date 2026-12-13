@@ -37,7 +37,7 @@ Runners (on non-Windows hosts or for DOS tools):
 
 Options:
   --build-dir DIR  Working/output directory (default: ./build-verify)
-  --report DIR     Copy verified match report JSON(s) into DIR after SHA-256 passes
+  --report DIR     Copy committed match reports after every executable passes SHA-256
   PROGRAM...       Build only the named program(s), executable(s), or build(s); default builds all
 EOF
 }
@@ -818,7 +818,7 @@ assemble_s() {
 select_program_recipe() {
     case "$1" in
         *)
-            R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G8'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no
+            R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O2 -G8'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no; R_ASFLAGS=''
             ;;
     esac
 }
@@ -827,7 +827,7 @@ select_library_recipe() {
     _lib="$1" _mod="$2"
     case "$_lib" in
         'NITRBS')
-            R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O0 -G0'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no
+            R_CC1="$TOOL_CC1_4"; R_CC1OS="$TOOLOS_CC1_4"; R_CFLAGS='-O0 -G0'; R_AS="$TOOL_AS_5"; R_ASOS="$TOOLOS_AS_5"; R_DIV=yes; R_PFLAG=no; R_ASFLAGS=''
             ;;
         *)
             echo "error: no compiled library recipe for $_lib" >&2
@@ -1062,7 +1062,7 @@ table_has_program() {
 build_program() {
     _prog="$1" _exename="$2" _evar="$3" _eself="$4" _cmdfile="$5" _objsin="$6" _hdrsin="$7" _def="$8" _wantsha="$9"
     shift 9
-    _marker="$1" _repstem="$2"
+    _marker="$1"
 
     if [ -n "$WANT_BUILDS" ]; then
         case " $WANT_BUILDS " in
@@ -1235,22 +1235,29 @@ build_program() {
     else
         echo "  $_prog ($_exename): $_gotsha OK ($_oi units + $LIB_MOD_COUNT non-kit library units compiled; $_kit_libs kit libraries; $_stated_mods stated module(s), $_stated_bytes / $_exesz bytes)"
     fi
-    if [ -n "$REPORT_DIR" ]; then
-        _rep="$CONFIG_DIR/reports/${_repstem}.json"
-        if [ -f "$_rep" ]; then
-            mkdir -p "$REPORT_DIR"
-            cp "$_rep" "$REPORT_DIR/${_repstem}.json"
-            echo "  report: $REPORT_DIR/${_repstem}.json"
-        fi
-    fi
     VERIFIED=$((VERIFIED + 1))
 }
 
 VERIFIED=0
-build_program 'SLPS' 'SLPS_016.03' 'SLPS_EXE' "${SLPS_EXE:-}" 'config/lain/SLPS.LNK' 'src' 'include' '-' '33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95' 'Sony Computer Entertainment Inc. for Japan area' 'SLPS_016.03'
+build_program 'SLPS' 'SLPS_016.03' 'SLPS_EXE' "${SLPS_EXE:-}" 'config/lain/SLPS.LNK' 'src' 'include' '-' '33e8e8f8ae7eea1a94d392dc851f639090633bcfb037de164ac5c3a39ef02f95' 'Sony Computer Entertainment Inc. for Japan area'
 
 if [ "$VERIFIED" -eq 0 ]; then
     echo "error: no matching program selected ($WANT_BUILDS)" >&2
     exit 1
 fi
 echo "Verified $VERIFIED executable(s) cleanly."
+
+if [ -n "$REPORT_DIR" ]; then
+    if [ "$VERIFIED" -eq 1 ]; then
+        for _repstem in 'SLPS_016.03'; do
+            _rep="$CONFIG_DIR/reports/${_repstem}.json"
+            if [ -f "$_rep" ]; then
+                mkdir -p "$REPORT_DIR"
+                cp "$_rep" "$REPORT_DIR/${_repstem}.json"
+                echo "  committed report: $REPORT_DIR/${_repstem}.json"
+            fi
+        done
+    else
+        echo "  committed reports not copied: only $VERIFIED of 1 executables verified"
+    fi
+fi

@@ -9,7 +9,7 @@
 #include <libgte.h>
 
 /*
- * Quarter-wave sine table (defined in sincos.s), angle 4096 per turn, value in 4096ths:
+ * Quarter-wave sine table (defined in sincos.c), angle 4096 per turn, value in 4096ths:
  * round(sin(i * 2*pi / 4096) * 4096) for i = 0..1024 (0..90 deg).
  */
 extern short rsin_tbl[1025];

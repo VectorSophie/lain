@@ -15,15 +15,11 @@
 #include "memcard.h"
 #include "grid_effects.h"
 #include "tmd_data_5.h"
+#include "level_label_tmd.h"
+#include "tim_data.h"
 
-int gWaitFrames; /* kept: this unit reads gWaitFrames as an int; src/grid_scene.c declares it as unsigned short */
+SceneWaitFrames gWaitFrames;
 
-
-extern u_long gPointTmd[2];
-
-extern u_long gGateSlabTim;
-extern u_long gGateBackdropTim;
-extern u_long gGateBackdropTimFlags;
 SVECTOR gSphereCollapseOrigin = { 0, 0, 0, 0 };
 short gGateCenterX = 0;
 short gGateCenterY = 0;
@@ -104,7 +100,7 @@ void InitEndRollSpheres(void)
         gModels[41 + child].object.attribute = 0;
         UpdateModelMatrix(&gModels[41 + child]);
     }
-    gWaitFrames = 0;
+    gWaitFrames.spheres = 0;
     gSphereCollapseStep = SPHERE_COLLAPSE_INIT_SMALL;
     gSphereCollapseDone = 0;
     SetViewLights();
@@ -122,16 +118,16 @@ void StepAndSortEndRollSpheres(int stepDelay)
 {
     int modelIndex;
 
-    if (gWaitFrames >= stepDelay) {
+    if (gWaitFrames.spheres >= stepDelay) {
         gModels[41].rot.vy += 22;
         UpdateModelMatrix(&gModels[41]);
         for (modelIndex = 1; modelIndex < 6; modelIndex++) {
             gModels[41 + modelIndex].rot.vy -= 22;
             UpdateModelMatrix(&gModels[41 + modelIndex]);
         }
-        gWaitFrames = 0;
+        gWaitFrames.spheres = 0;
     } else {
-        gWaitFrames++;
+        gWaitFrames.spheres++;
     }
     SortModel(&gModels[41], gOt[gActiveBuffer]);
     for (modelIndex = 1; modelIndex < 6; modelIndex++) {
@@ -401,8 +397,6 @@ void UpdateGateScene(void)
     SortModel(&gModels[47], gOt[gActiveBuffer]);
     SortModel(&gModels[48], gOt[gActiveBuffer]);
 }
-
-extern u_long gGateSlabTimFlags;
 
 void RotateTimColumnsRight(void)
 {

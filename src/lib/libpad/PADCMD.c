@@ -153,9 +153,26 @@ static void sendActInfo(PadState *pad)
     }
 }
 
+typedef struct {
+    unsigned char header[2];
+    unsigned char reserved[2];
+    unsigned char function;
+    unsigned char subfunction;
+    unsigned char size;
+    unsigned char current;
+} PadActReply;
+
+typedef struct {
+    unsigned char header[2];
+    unsigned char status;
+    unsigned char reserved;
+    unsigned char count;
+} PadComboReply;
+
 static int recvActInfo(PadState *pad)
 {
-    unsigned char *reply;
+    PadActReply *actReply;
+    PadComboReply *comboReply;
     PadActuator *act;
     PadActCombination *combo;
     int count;
@@ -179,12 +196,12 @@ static int recvActInfo(PadState *pad)
         pad->commandIndex = 0;
         break;
     case 3:
-        reply = pad->rxBuffer;
-        if (reply[2] != 0 || reply[3] != 0)
+        actReply = (PadActReply *)pad->rxBuffer;
+        if (actReply->reserved[0] != 0 || actReply->reserved[1] != 0)
             return 0;
         act = &pad->actuators[pad->commandIndex];
-        if (act->function == reply[4] && act->subfunction == (reply[5] & 0x7f) &&
-            act->size == reply[6] && act->current == reply[7] && act->signal == ((byte = reply[5]) >> 7))
+        if (act->function == actReply->function && act->subfunction == (actReply->subfunction & 0x7f) &&
+            act->size == actReply->size && act->current == actReply->current && act->signal == ((byte = actReply->subfunction) >> 7))
             pad->confirmValue = 0;
         else
             pad->confirmValue = 0xffff;
@@ -203,14 +220,14 @@ static int recvActInfo(PadState *pad)
         pad->combinationBytesLeft = 0;
         break;
     case 4:
-        reply = pad->rxBuffer;
-        if (reply[2] != 0) {
+        comboReply = (PadComboReply *)pad->rxBuffer;
+        if (comboReply->status != 0) {
             pad->combinationBytesLeft = 0;
             return 0;
         }
         combo = &pad->combinations[pad->commandIndex];
         if (pad->combinationBytesLeft == 0) {
-            combo->count = pad->combinationBytesLeft = reply[4];
+            combo->count = pad->combinationBytesLeft = comboReply->count;
             count = 3;
             data = pad->rxBuffer + 5;
             if (pad->commandIndex == 0)
@@ -219,7 +236,7 @@ static int recvActInfo(PadState *pad)
                 dst = combo->indices = combo[-1].indices + ((combo[-1].count + 3) & ~3);
         } else {
             count = 5;
-            data = reply + 3;
+            data = pad->rxBuffer + 3;
         }
         while (count--) {
             if (pad->combinationBytesLeft == 0)

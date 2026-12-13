@@ -12,6 +12,8 @@ extern u_long gSaiseikunIconTim[2];
 extern u_long gTransferIconTim[2];
 extern u_long gMovieIconTim[2];
 extern u_long gPsychiatryIconTim[2];
+extern u_long gFlyingCellTim, gFlyingCellTimFlags[];
+extern u_long gCursorHighlightTim[2], gCursorHighlightTimFlags[];
 extern u_long gOpenedLainIconTim[2];
 extern u_long gOpenedLainDarkIconTim[2];
 extern u_long gOpenedToukoIconTim[2];

@@ -4,6 +4,13 @@
 #include <sys/types.h>
 #include <libgte.h>
 
+/* Grid travel uses the low halfword; the end-roll spheres use the whole word. */
+typedef union {
+    unsigned short grid;
+    int spheres;
+} SceneWaitFrames;
+
+extern SceneWaitFrames gWaitFrames;
 extern unsigned char gRingSettleSoundPending;
 extern int gSceneAnimation;
 extern int gViewTiltedUp;

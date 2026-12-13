@@ -25,9 +25,16 @@ extern short gCaptionX;
 extern short gCaptionY;
 extern short gCaptionTargetX;
 extern short gCaptionTargetY;
-/* Packed glyph atlas entries: [0] = x pixel offset, [1] = (width/height - 1 << 3) | band. */
-extern u_char gLargeFontGlyphs[128][2];
-extern u_char gSmallFontGlyphs[128][2];
+
+/* Low three bits select a band. The upper five encode the large glyph's
+ * width or the small glyph's height minus one; zero skips the glyph. */
+typedef struct {
+    u_char atlasX;
+    u_char sizeAndBand;
+} FontGlyph;
+
+extern FontGlyph gLargeFontGlyphs[128];
+extern FontGlyph gSmallFontGlyphs[128];
 extern char gNextCaptionText[16];
 extern char gCaptionTitles[4][18];
 

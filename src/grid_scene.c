@@ -20,11 +20,12 @@
 #include "sound.h"
 #include "text.h"
 #include "band_tmd.h"
+#include "level_label_tmd.h"
+#include "tim_data.h"
 #include "media_cube_tmd.h"
 #include "tim_data_5.h"
 #include "tmd_data_5.h"
 #include "media_cube.h"
-
 
 unsigned char gRingSettleSoundPending;
 int gLevelTravelDistance;
@@ -33,16 +34,7 @@ short gLevelStep;
 int gLevelsToTravel;
 int gLevelTravelSpeed;
 int gSceneAnimation;
-unsigned short gWaitFrames; /* this unit reads gWaitFrames as an unsigned short; src/special_scenes.c declares it as int */
-
-/* The first two words of these embedded TMDs. */
-struct TmdIdFlags {
-    u_long id;
-    u_long flags;
-};
-extern struct TmdIdFlags gEvenLevelLabelTmd;
-extern struct TmdIdFlags gOddLevelLabelTmd;
-
+SceneWaitFrames gWaitFrames;
 
 int IsPointOffScreen(const short *point, short margin)
 {
@@ -53,24 +45,8 @@ int IsPointOffScreen(const short *point, short margin)
     return 1;
 }
 
-
 int gCellModelCount;
 
-extern u_long gPointTmd[2];
-
-/* The embedded TIMs are addressed through their magic and flags words. */
-extern u_long gLifLogoTim[2];
-extern u_long gLifeInstinctFunctionTim[2];
-extern u_long gTextBandBarTim[2];
-extern u_long gSiteALevelTim[2];
-extern u_long gSiteBLevelTim[2];
-extern u_long gLevelDigitsTim[2];
-extern u_long gEvenLevelTensTim[2];
-extern u_long gEvenLevelOnesTim[2];
-extern u_long gOddLevelTensTim[2];
-extern u_long gOddLevelOnesTim[2];
-extern u_long gFlyingCellTim;
-extern u_long gCursorHighlightTim[2];
 enum { HIGHLIGHT_LEVEL, HIGHLIGHT_CELL };
 
 void InitGridScene(void)
@@ -127,7 +103,7 @@ void InitGridScene(void)
     } else {
         UploadTim(gSiteBLevelTim);
     }
-    now = gVSyncCount;
+    now = gVSyncCount.ticks;
     gSceneAnimation = SCENE_CMD_NONE;
     gViewTiltedDown = 0;
     gViewTiltedUp = 0;
@@ -280,7 +256,7 @@ void UpdateGridScene(void)
                 gGridBusy = 255;
                 gRebuildLevelModels = 1;
                 gLevelStep = 0;
-                gWaitFrames = 0;
+                gWaitFrames.grid = 0;
                 gRingRippleMode = RING_RIPPLE_RESET;
             }
             break;
@@ -290,19 +266,19 @@ void UpdateGridScene(void)
                 gGridBusy = 255;
                 gRebuildLevelModels = 1;
                 gLevelStep = 0;
-                gWaitFrames = 0;
+                gWaitFrames.grid = 0;
                 gRingRippleMode = RING_RIPPLE_RESET;
             }
             break;
         case SCENE_CMD_TURN_LEFT:
             gSceneAnimation = SCENE_CMD_TURN_LEFT;
-            gWaitFrames = 0;
+            gWaitFrames.grid = 0;
             gTurnStep = 0;
             gGridBusy = 255;
             break;
         case SCENE_CMD_TURN_RIGHT:
             gSceneAnimation = SCENE_CMD_TURN_RIGHT;
-            gWaitFrames = 0;
+            gWaitFrames.grid = 0;
             gTurnStep = 0;
             gGridBusy = 255;
             break;
@@ -367,7 +343,7 @@ void UpdateGridScene(void)
             }
             gLevelTravelDistance = 0;
             gLevelStep = 0;
-            gWaitFrames = 0;
+            gWaitFrames.grid = 0;
             gRingRippleMode = RING_RIPPLE_RESET;
             break;
         case SCENE_CMD_VIEW_TO_TOP:
@@ -402,12 +378,12 @@ void UpdateGridScene(void)
     } else if (gSceneCommand != SCENE_CMD_NONE) {
         switch (gSceneAnimation) {
         case SCENE_CMD_LEVEL_UP:
-            if (gWaitFrames >= 12) {
+            if (gWaitFrames.grid >= 12) {
                 if (gLevelStep < 9) {
                     if (gLevelStep == 0) {
-                        PlaySound(8);
+                        PlaySound(SFX_LEVEL_TRAVEL_START);
                     } else if (gLevelStep == 2) {
-                        PlaySound(9);
+                        PlaySound(SFX_LEVEL_TRAVEL_STEP);
                     }
                     if (gLevelStep == 0) {
                         StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_DOWN, 2);
@@ -420,7 +396,7 @@ void UpdateGridScene(void)
                 } else {
                     gRingMotion = RING_MOTION_RISE_OVERSHOOT;
                     gLevelStep = 0;
-                    gWaitFrames = 0;
+                    gWaitFrames.grid = 0;
                     gSceneAnimation = SCENE_CMD_NONE;
                     gSceneCommand = SCENE_CMD_NONE;
                     gGridBusy = 0;
@@ -433,19 +409,19 @@ void UpdateGridScene(void)
                     gRebuildLevelModels = 1;
                 }
             } else {
-                if (gWaitFrames == 1) {
+                if (gWaitFrames.grid == 1) {
                     StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_UP, 11);
                 }
-                gWaitFrames++;
+                gWaitFrames.grid++;
             }
             break;
         case SCENE_CMD_LEVEL_DOWN:
-            if (gWaitFrames >= 13) {
+            if (gWaitFrames.grid >= 13) {
                 if (gLevelStep < 12) {
                     if (gLevelStep == 0) {
-                        PlaySound(8);
+                        PlaySound(SFX_LEVEL_TRAVEL_START);
                     } else if (gLevelStep == 2) {
-                        PlaySound(9);
+                        PlaySound(SFX_LEVEL_TRAVEL_STEP);
                     }
                     if (gLevelStep == 0) {
                         StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_UP, 12);
@@ -456,10 +432,10 @@ void UpdateGridScene(void)
                     UpdateModelMatrix(&gModels[5]);
                     gLevelStep++;
                 } else {
-                    PlaySound(10);
+                    PlaySound(SFX_RING_SETTLE);
                     gRingMotion = RING_MOTION_DROP_OVERSHOOT;
                     gLevelStep = 0;
-                    gWaitFrames = 0;
+                    gWaitFrames.grid = 0;
                     gSceneAnimation = SCENE_CMD_NONE;
                     gSceneCommand = SCENE_CMD_NONE;
                     gGridBusy = 0;
@@ -473,14 +449,14 @@ void UpdateGridScene(void)
                     gRebuildLevelModels = 1;
                 }
             } else {
-                gWaitFrames++;
+                gWaitFrames.grid++;
             }
             break;
         case SCENE_CMD_TURN_LEFT:
-            if (gWaitFrames >= 10) {
+            if (gWaitFrames.grid >= 10) {
                 if (gTurnStep < 25) {
                     if (gTurnStep == 0 || gTurnStep == 7 || gTurnStep == 14 || gTurnStep == 21) {
-                        PlaySound(11);
+                        PlaySound(SFX_COLUMN_TURN_STEP);
                     }
                     gRingMotion = RING_MOTION_TURN_LEFT;
                     gModels[5].rot.vy -= 19.342222222222222;
@@ -489,7 +465,7 @@ void UpdateGridScene(void)
                 } else {
                     gRingMotion = RING_MOTION_RETURN_FROM_LEFT;
                     gTurnStep = 0;
-                    gWaitFrames = 0;
+                    gWaitFrames.grid = 0;
                     gGridBusy = 0;
                     gSceneAnimation = SCENE_CMD_NONE;
                     gSceneCommand = SCENE_CMD_NONE;
@@ -500,14 +476,14 @@ void UpdateGridScene(void)
                     UpdateModelMatrix(&gModels[5]);
                 }
             } else {
-                gWaitFrames++;
+                gWaitFrames.grid++;
             }
             break;
         case SCENE_CMD_TURN_RIGHT:
-            if (gWaitFrames >= 10) {
+            if (gWaitFrames.grid >= 10) {
                 if (gTurnStep < 26) {
                     if (gTurnStep == 0 || gTurnStep == 7 || gTurnStep == 14 || gTurnStep == 21) {
-                        PlaySound(11);
+                        PlaySound(SFX_COLUMN_TURN_STEP);
                     }
                     gRingMotion = RING_MOTION_TURN_RIGHT;
                     gModels[5].rot.vy += 19.342222222222222;
@@ -516,7 +492,7 @@ void UpdateGridScene(void)
                 } else {
                     gRingMotion = RING_MOTION_RETURN_FROM_RIGHT;
                     gTurnStep = 0;
-                    gWaitFrames = 0;
+                    gWaitFrames.grid = 0;
                     gGridBusy = 0;
                     gSceneAnimation = SCENE_CMD_NONE;
                     gSceneCommand = SCENE_CMD_NONE;
@@ -527,7 +503,7 @@ void UpdateGridScene(void)
                     UpdateModelMatrix(&gModels[5]);
                 }
             } else {
-                gWaitFrames++;
+                gWaitFrames.grid++;
             }
             break;
         case SCENE_CMD_TILT_UP:
@@ -602,11 +578,11 @@ void UpdateGridScene(void)
 void StepLevelTravel(void)
 {
     if (gLevelsToTravel > 0) {
-        if (gWaitFrames >= 12) {
+        if (gWaitFrames.grid >= 12) {
             if (gLevelStep == 0) {
-                PlaySound(8);
+                PlaySound(SFX_LEVEL_TRAVEL_START);
             } else if (gLevelStep == 2) {
-                PlaySound(9);
+                PlaySound(SFX_LEVEL_TRAVEL_STEP);
             }
             if (gLevelStep == 0) {
                 StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_DOWN, 2);
@@ -628,10 +604,10 @@ void StepLevelTravel(void)
                 }
             }
         } else {
-            if (gWaitFrames == 1) {
+            if (gWaitFrames.grid == 1) {
                 StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_UP, 11);
             }
-            gWaitFrames++;
+            gWaitFrames.grid++;
         }
         if (gLevelsToTravel == 0) {
             gRingMotion = RING_MOTION_RISE_OVERSHOOT;
@@ -639,11 +615,11 @@ void StepLevelTravel(void)
             gRingSettleSoundPending = 1;
         }
     } else if (gLevelsToTravel < 0) {
-        if (gWaitFrames >= 13) {
+        if (gWaitFrames.grid >= 13) {
             if (gLevelStep == 0) {
-                PlaySound(8);
+                PlaySound(SFX_LEVEL_TRAVEL_START);
             } else if (gLevelStep == 2) {
-                PlaySound(9);
+                PlaySound(SFX_LEVEL_TRAVEL_STEP);
             }
             if (gLevelStep == 0) {
                 StartPointMorph(gRingPoints, POINT_DELTA_RING_BENT_UP, 12);
@@ -666,15 +642,15 @@ void StepLevelTravel(void)
                 }
             }
         } else {
-            gWaitFrames++;
+            gWaitFrames.grid++;
         }
         if (gLevelsToTravel == 0) {
-            PlaySound(10);
+            PlaySound(SFX_RING_SETTLE);
             gRingMotion = RING_MOTION_DROP_OVERSHOOT;
             StartPointMorph(gRingPoints, POINT_DELTA_RING_FLAT, 12);
         }
     } else {
-        gWaitFrames = 0;
+        gWaitFrames.grid = 0;
         gLevelStep = 0;
         gGridBusy = 0;
         gSceneAnimation = SCENE_CMD_NONE;
@@ -794,8 +770,6 @@ void DrawClipFrame(void)
     DrawSync(0);
 }
 
-extern u_long gFlyingCellTimFlags[];
-
 RotatedCoordinatePair gFlightLines[20];
 RotatedCoordinate gFlightEndCoords[20]; /* 1760 bytes; StepCellFlightEnd sets their translations, no routine reads them */
 SVECTOR gFlyingCellPoints[8];
@@ -888,11 +862,6 @@ void ProjectCellsToScreen(void)
     }
 }
 
-extern u_long gLevelDigitsTimFlags[];
-extern u_long gEvenLevelTensTimFlags[];
-extern u_long gEvenLevelOnesTimFlags[];
-extern u_long gOddLevelTensTimFlags;
-extern u_long gOddLevelOnesTimFlags[];
 char gLevelNumberFormat[8] = "%02d";
 
 void SortGridScene(void)
@@ -1192,7 +1161,6 @@ void StepViewPath(void)
     }
 }
 
-extern u_long gCursorHighlightTimFlags[];
 int gHighlightSelection[2];
 
 void SortCursorHighlight(void)
@@ -1384,13 +1352,13 @@ void StepCellFlight(void)
             gFlightEnding = 255;
             gFlightEndFramesLeft = 21;
             gFlightEndStep = 10;
-            PlaySound(12);
+            PlaySound(SFX_CELL_OPEN);
             break;
         case OPEN_CLIP_COLLAPSE_SPLIT:
             gFlightEnding = 255;
             gFlightEndFramesLeft = 31;
             gFlightEndStep = 15;
-            PlaySound(12);
+            PlaySound(SFX_CELL_OPEN);
             gSavedPointDeltas[0] = gPointDeltas[0];
             gSavedPointDeltaStepsLeft = gPointDeltaStepsLeft;
             gSavedPointDeltaMode = gPointDeltaMode;
@@ -1474,10 +1442,10 @@ void StepCellFlightEnd(void)
         }
         UpdateModelMatrix(&gCellModels[CELL_MODEL_FLIGHT]);
         if (--gFlightEndFramesLeft == 11) {
-            PlaySound(13);
+            PlaySound(SFX_CELL_SPIN_START);
         }
         if (gFlightEndFramesLeft == 9) {
-            PlaySound(14);
+            PlaySound(SFX_CELL_SPIN_AWAY);
         }
         if (gFlightEndFramesLeft == 0) {
             gGridBusy = 0;
@@ -1519,7 +1487,7 @@ void StepCellFlightEnd(void)
             gPointDeltas[0] = gSavedPointDeltas[0];
         }
         if (gFlightEndFramesLeft == 13) {
-            PlaySound(15);
+            PlaySound(SFX_CELL_SPLIT);
             GsGetLws(&gCellModels[CELL_MODEL_FLIGHT].coord, &lw, &ls);
             gCellSplitX = lw.t[0];
             gCellSplitY = lw.t[1];
@@ -1547,7 +1515,7 @@ void StepCellFlightEnd(void)
             PopMatrix();
         } else if (gFlightEndFramesLeft < 13) {
             if (gFlightEndFramesLeft == 11) {
-                PlaySound(16);
+                PlaySound(SFX_CELL_SCATTER);
             }
             ang.vx = 0;
             ang.vz = 0;
@@ -1581,16 +1549,16 @@ void StepCellFlightEnd(void)
                 v.vy = gCellSplitY - gGridLevel * 900;
                 v.vz = gCellSplitZ;
                 ApplyRotMatrix(&v, &out);
-                gFlightLines[i].coord[0].coord.t[0] = out.vx;
-                gFlightLines[i].coord[0].coord.t[1] = out.vy;
-                gFlightLines[i].coord[0].coord.t[2] = out.vz;
+                gFlightLines[i].head.coord.t[0] = out.vx;
+                gFlightLines[i].head.coord.t[1] = out.vy;
+                gFlightLines[i].head.coord.t[2] = out.vz;
                 v.vx = (gCellSplitX - gSineTable[rand() & 0x7ff]) >> 8;
                 v.vy = ((gCellSplitY - gSineTable[rand() & 0x7ff]) >> 8) - gGridLevel * 900;
                 v.vz = (gCellSplitZ - gSineTable[rand() & 0x7ff]) >> 8;
                 ApplyRotMatrix(&v, &out);
-                gFlightLines[i].coord[1].coord.t[0] = out.vx;
-                gFlightLines[i].coord[1].coord.t[1] = out.vy;
-                gFlightLines[i].coord[1].coord.t[2] = out.vz;
+                gFlightLines[i].tail.coord.t[0] = out.vx;
+                gFlightLines[i].tail.coord.t[1] = out.vy;
+                gFlightLines[i].tail.coord.t[2] = out.vz;
                 PopMatrix();
                 line.attribute = 0x50000000;
                 line.r0 = 255;
@@ -1600,7 +1568,7 @@ void StepCellFlightEnd(void)
                 line.g1 = 0;
                 line.r1 = 0;
                 UpdateCoordinatePairMatrices(&gFlightLines[i]);
-                ProjectCoordinatePairToScreen(gFlightLines[i].coord, &line.x0, &line.x1);
+                ProjectCoordinatePairToScreen(&gFlightLines[i], &line.x0, &line.x1);
                 if (IsPointOffScreen(&line.x0, 100) == 0) {
                     GsSortGLine(&line, &gOt[gActiveBuffer], 350);
                 }
@@ -1636,7 +1604,7 @@ void StepCellFlightEnd(void)
                 for (; i < info.norn; i++) {
                     SetTmdNormal(i, &gCellFaceNormals[i], &info);
                 }
-                PlaySound(17);
+                PlaySound(SFX_REFUSE_SPARK);
             }
             if (gFlightEndFramesLeft < 12) {
                 GsGetLws(&gCellModels[CELL_MODEL_FLIGHT].coord, &lw, &ls);
@@ -1652,16 +1620,16 @@ void StepCellFlightEnd(void)
                     v.vy = lw.t[1] - gGridLevel * 900;
                     v.vz = lw.t[2];
                     ApplyRotMatrix(&v, &out);
-                    gFlightLines[i].coord[0].coord.t[0] = out.vx;
-                    gFlightLines[i].coord[0].coord.t[1] = out.vy;
-                    gFlightLines[i].coord[0].coord.t[2] = out.vz;
+                    gFlightLines[i].head.coord.t[0] = out.vx;
+                    gFlightLines[i].head.coord.t[1] = out.vy;
+                    gFlightLines[i].head.coord.t[2] = out.vz;
                     v.vx = (lw.t[0] - gSineTable[rand() & 0x7ff]) >> 7;
                     v.vy = ((lw.t[1] - gSineTable[rand() & 0x7ff]) >> 7) - gGridLevel * 900;
                     v.vz = (lw.t[2] - gSineTable[rand() & 0x7ff]) >> 7;
                     ApplyRotMatrix(&v, &out);
-                    gFlightLines[i].coord[1].coord.t[0] = out.vx;
-                    gFlightLines[i].coord[1].coord.t[1] = out.vy;
-                    gFlightLines[i].coord[1].coord.t[2] = out.vz;
+                    gFlightLines[i].tail.coord.t[0] = out.vx;
+                    gFlightLines[i].tail.coord.t[1] = out.vy;
+                    gFlightLines[i].tail.coord.t[2] = out.vz;
                     PopMatrix();
                     line.attribute = 0x50000000;
                     line.r0 = 255;
@@ -1671,7 +1639,7 @@ void StepCellFlightEnd(void)
                     line.g1 = 0;
                     line.r1 = 0;
                     UpdateCoordinatePairMatrices(&gFlightLines[i]);
-                    ProjectCoordinatePairToScreen(gFlightLines[i].coord, &line.x0, &line.x1);
+                    ProjectCoordinatePairToScreen(&gFlightLines[i], &line.x0, &line.x1);
                     if (IsPointOffScreen(&line.x0, 100) == 0) {
                         GsSortGLine(&line, &gOt[gActiveBuffer], 350);
                     }
@@ -1687,7 +1655,7 @@ void StepCellFlightEnd(void)
             gSceneCommand = SCENE_CMD_NONE;
             gFlightEnding = 0;
             gCellFlying = 0;
-            PlaySound(31);
+            PlaySound(SFX_CELL_APPEAR);
         }
         break;
     case OPEN_CLIP_REFUSE_RETURN:
@@ -1733,7 +1701,7 @@ void StepCellFlightEnd(void)
             gFlightEndStep++;
         }
         if (gFlightEndFramesLeft == 12 || gFlightEndFramesLeft == 8) {
-            PlaySound(18);
+            PlaySound(SFX_REFUSE_PULSE);
         }
         if (gFlightEndFramesLeft == 0) {
             gGridBusy = 0;
@@ -1759,10 +1727,10 @@ void StepCellFlightEnd(void)
             gCellModels[CELL_MODEL_FLIGHT].object.attribute |= 0x80000000;
         }
         if (gFlightEndFramesLeft == 53 || gFlightEndFramesLeft == 49 || gFlightEndFramesLeft == 45 || gFlightEndFramesLeft == 41) {
-            PlaySound(18);
+            PlaySound(SFX_REFUSE_PULSE);
         }
         if (gFlightEndFramesLeft == 31) {
-            PlaySound(19);
+            PlaySound(SFX_REFUSE_VANISH);
         }
         if (gFlightEndFramesLeft == 0) {
             gGridBusy = 0;
@@ -1770,7 +1738,7 @@ void StepCellFlightEnd(void)
             gSceneCommand = SCENE_CMD_NONE;
             gFlightEnding = 0;
             gCellFlying = 0;
-            PlaySound(31);
+            PlaySound(SFX_CELL_APPEAR);
         }
         break;
     default:

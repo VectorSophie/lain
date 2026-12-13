@@ -6,8 +6,8 @@ the tools of that kit. Sony's libraries are decompiled in `src/lib` too, but Son
 apart, with tools it never shipped, so a build from period tools links the kit's own archives, as the game's
 authors did. Two inputs are not source: the order of the uninitialized globals, and the bytes the tree does
 not hold (the game's pictures and models, and six controller-library modules), which are read from the
-reader's own executable. The
-script `build.sh` at the root of the public tree does all of this and checks the result's SHA-256.
+reader's own executable. `build.sh` runs the whole build locally from those tables and checks the result's
+SHA-256.
 
 ## The discs and the executable
 
@@ -57,7 +57,13 @@ elsewhere a third variable names the command that runs one (`sh build.sh --help`
 report `config/lain/reports/SLPS_016.03.json` there once the SHA-256 has passed. A successful run ends with
 `Verified 1 executable(s) cleanly.`
 
-### What it proves, and what it does not
+### Report publication
+
+`.github/workflows/verify.yml` publishes the committed objdiff match report under `config/lain/reports/` on
+pushes to `master` without compiling in CI and skips cleanly on forks. Local byte-for-byte verification runs
+through `sh build.sh` as described above.
+
+### What the local build proves
 
 A pass proves that the game's 46 units, its startup and the NITR-BS decoder, built from this tree with the period
 tools, linked with the kit's libraries, give the retail executable byte for byte. Of the 618,496 bytes, 12,432
@@ -128,7 +134,7 @@ built from its released source and adjusted where Sony's build behaves different
 Sony's assembler writes; the object was then compared with the member of the kit's archive, or, for the six
 non-stock modules of LIBPAD, with the bytes in the executable. LIBSN's modules were built with the DOS tools the
 table names. All 445 Sony module sources in `src/lib` reproduce their archive objects (or executable slices for
-LIBPAD): 302 in C (all compiled-C library modules) and 143 in hand-written MIPS assembly or static data. An
+LIBPAD): 308 in C and 137 in assembly (see [assembly.md](assembly.md)). An
 archive member reproducing its object is an archive-level check and does not imply every module in the tree is
 linked into `SLPS`. (CC1PSX 2.7.2 of the 4.1 kit, the nearest compiler that ships, does not reproduce most of
 them.)
@@ -159,12 +165,13 @@ in the kit's LIBPAD archive in place of the kit's member. The source of all seve
 
 ## The one link input that is not source: the order of uninitialized globals
 
-A global defined without an initializer (`volatile int gVSyncCount;` at file scope) is a *common*: the compiler emits
-only its name and size and leaves its placement to the linker. Two commons carry different declarations in two
-units to match the original's accesses (`gVSyncCount`, `volatile int` in `include/clip.h` and `src/clip.c` but
-plain `int` in `src/media_player.c`; `gWaitFrames`, `unsigned short` in `src/grid_scene.c` and `int` in
-`src/special_scenes.c`); both are listed in [kept-constructs.md](kept-constructs.md). Where PSYLINK 2.73 puts each common follows
-their names, and the names are lost: the executable keeps no symbols. With the names this tree uses, the linker
+A global defined without an initializer (`VSyncCounter gVSyncCount;` at file scope) is a *common*: the compiler emits
+only its name and size and leaves its placement to the linker. Two four-byte counters have more than one access
+width. `gVSyncCount` is updated as a volatile word, but the movie player times unpacking with its low halfword.
+`gWaitFrames` is a halfword for grid travel and a word for the end-roll spheres. The declarations in
+`include/clip.h` and `include/grid_scene.h` give those views the same storage in every unit.
+
+PSYLINK 2.73 places commons by name, and the names are lost: the executable keeps no symbols. With the names this tree uses, the linker
 would place the commons in another order and every address after the first would move. The original's order is
 therefore declared.
 
@@ -195,13 +202,13 @@ read from the reader's executable, and states those by hash:
 | `config/lain/headers.sha256` | The 51 Runtime Library 4.3 headers by SHA-256. |
 | `config/lain/reports/SLPS_016.03.json` | Per-executable match report copied out by `build.sh --report` once the SHA-256 passes. |
 
-`build.sh` is generated from these tables and reads them as it runs. [`.github/workflows/verify.yml`](../.github/workflows/verify.yml) triggers on pushes and runs `build.sh` when build inputs are configured; without configured inputs, non-fork runs publish the committed report without CI compilation, and unconfigured forks skip build and upload.
+`build.sh` is generated from these tables and reads them as it runs.
 
 ## Runtime verification
 
 Verification covers byte-exact executable relinking of `SLPS_016.03` / `SLPS_016.04` and replay on authenticated
 retail discs: the rebuilt executable is compared frame by frame against the retail executable on a deterministic
-headless PlayStation machine across four calibrated NTSC-J scenarios (6,450 frames total, all matching retail bit
+PlayStation emulator across four calibrated NTSC-J scenarios (6,450 frames total, all matching retail bit
 for bit across display framebuffers, GPU primitive counts, SPU register-write digest and sound-RAM hash, CD reads,
 and virtual memory card bytes):
 

@@ -57,7 +57,7 @@ typedef struct {
     RECT frameRect[2];
     int frameIndex;
     RECT sliceRect;
-    int frameDone;
+    volatile int frameDone; /* Set by the MDEC output callback. */
     u_char unused[8];
 } MovieDecoder;
 
@@ -93,7 +93,7 @@ extern DiscFile gDiscFiles[100];
 extern DiscFile gDisc1Files[69];
 extern DiscFile gDisc2Files[57];
 extern int gXaFiles[21];
-extern u_char gWordRing[30][2];
+extern SpritePosition8 gWordRing[30];
 extern short gIdleTrackImageParts[2][10][3];
 extern EndRollSegment gEndRollSegments[57];
 extern GsLINE gFocusLines[2];

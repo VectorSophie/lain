@@ -6,6 +6,10 @@
 #include <libgpu.h>
 
 typedef struct {
+    u_char x, y;
+} SpritePosition8;
+
+typedef struct {
     POLY_FT4 poly;
     u_long attribute;
     u_short tpage;

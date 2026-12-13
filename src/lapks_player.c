@@ -153,10 +153,10 @@ void LoadRandomIdleClip(int slotIndex)
             sIdleSlots[slotIndex].state = CLIP_SLOT_READING;
             switch (gIdleClipParts[n]) {
             case 36:
-                sIdleSlots[slotIndex].soundProgram = 20;
+                sIdleSlots[slotIndex].soundProgram = SFX_IDLE_CLIP_36;
                 break;
             case 42:
-                sIdleSlots[slotIndex].soundProgram = 21;
+                sIdleSlots[slotIndex].soundProgram = SFX_IDLE_CLIP_42;
                 break;
             default:
                 sIdleSlots[slotIndex].soundProgram = 0;
@@ -777,7 +777,7 @@ int gColumnTurnClipParts[2][3] = {
 };
 ClipSoundProgram gColumnTurnSoundPrograms[3] = {
     { 0, 0 },
-    { 11, 0 },
+    { SFX_COLUMN_TURN_STEP, 0 },
     { 0, 0 },
 };
 int gNodeOpenClipParts[5][4] = {

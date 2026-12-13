@@ -5,7 +5,7 @@ because the original's bytes need it: written in its plain form, it compiles to 
 first list says what each is and why; the second keeps the few where the cause, or whether the
 authors wrote it so, is not established.
 
-59 constructs in 40 routines: 56 whose cause is established and 3 whose cause is not; 17 more in 1 routine written so in a published source.
+56 constructs in 37 routines: 53 whose cause is established and 3 whose cause is not; 17 more in 1 routine written so in a published source.
 
 ## What the original has, and why
 
@@ -42,17 +42,17 @@ The original's frame keeps room for a local that no instruction touches: the sou
 - `src/lib/libgs/GS_131.c`, `GsSetRefView2`: `MATRIX unused;`
   The MATRIX unused, declared between matrices and translation and never read, holds 32 untouched bytes of the original's 192-byte stack frame; without it the frame shrinks to 160 bytes and 23 stack offsets shift.
 - `src/line_effect.c`, `StepLineTrails`: `char unusedFrame[88];`
-  The 88-byte array unusedFrame, declared before the routine's other locals and never read, holds 88 bytes of frame room the original keeps; without it the frame is 48 bytes instead of 136 and 16 stack offsets move.
+  88 bytes of frame room nothing reads; without it the frame is 48 bytes, not 136.
 - `src/media_player.c`, `LoadDecodedSlice`: `char unused[8];`
-  The 8-byte array unused, declared after RECT snapRect and never read, is frame room the original keeps; without it the frame is 32 bytes instead of 40 and 6 stack offsets move.
+  Nothing reads it; without it the routine compiles differently.
 - `src/special_scenes.c`, `InitGateScene`: `SVECTOR unused;`
-  The SVECTOR unused, declared between pos and image and never read, holds 8 bytes of the original's frame; without it image moves down 8 bytes, the frame is 96 bytes instead of 104 and 31 stack offsets move.
+  Nothing reads it; without it the routine compiles differently.
 - `src/special_scenes.c`, `UpdateGateScene`: `SVECTOR unused;`; `VECTOR unused2;`
-  The SVECTOR unused and VECTOR unused2, declared before and after out and never read, hold 8 and 16 bytes of the original's 232-byte frame; without them out moves and the frame is 224 or 216 bytes.
+  Nothing reads it; without it the routine compiles differently.
 - `src/system_menu.c`, `StepConfirmClose`: `RECT unused;`
-  The RECT unused, declared and never read, is the 8 bytes the original's 32-byte frame holds beyond the outgoing arguments and the return address; without it the frame is 24 bytes and 6 stack offsets move.
+  Nothing reads it; without it the routine compiles differently.
 - `src/system_menu.c`, `StepConfirmOpen`: `RECT unused;`
-  The RECT unused, declared and never read, is the 8 bytes the original's 32-byte frame holds beyond the outgoing arguments and the return address; without it the frame is 24 bytes and 6 stack offsets move.
+  Nothing reads it; without it the routine compiles differently.
 
 Both arms of a test are the same statements: the compiler keeps one copy of them and the test before it. (2)
 
@@ -92,23 +92,14 @@ A declaration nothing uses whose presence still changes how the compiler lays ou
 - `src/media_player.c`, `PlayIdleAudio`: `RECT rect;`
   The RECT rect, never read, holds the 8 bytes before the SpuCommonAttr inside inlined SetCommonVolume that put it where the original keeps it; its sibling PlayIdleMovie declares the same RECT and uses it to clear the screen, a step PlayIdleAudio does not have.
 
-An operation and its inverse that compute nothing, which the original's code still reflects. (1)
-
-- `src/lib/gpu/sys.c`, `PutDispEnv`: `*(volatile u_long *)&GEnv.disp.isinter`
-  PutDispEnv compares the four flag bytes of volatile GEnv.disp (isinter, isrgb24, pad0, pad1) in one 32-bit word load via *(volatile u_long *)&GEnv.disp.isinter. Dropping the volatile qualifier from the cast lets GCC 2.7.2 reorder the load and changes 2 instructions.
-
-A declaration or form the original's code needs: each plainer one tried compiles differently. (8)
+A declaration or form the original's code needs: each plainer one tried compiles differently. (6)
 
 - `src/lib/libgs/GS_001.c`, `GsSortClear`: `clearPacket[buf].w = *(u_short *)&HWD0;`; `h = *(u_short *)&VWD0;`
-  The clear packet's height and its 16-bit-colour width read the low halfword of VWD0 and HWD0 through u_short * casts because InitGeometry's block-scope extern volatile declaration earlier in the same file makes HWD0 and VWD0 volatile for the rest of the translation unit, blocking the compiler from narrowing plain reads to halfword loads.
+  The original reads only the low halfword.
 - `src/lib/libgs/GS_001.c`, `InitGeometry`: `clip->h = *(u_short *)&VWD0;`; `clip->w = *(u_short *)&HWD0;`; `extern volatile long HWD0, VWD0;`
-  HWD0 and VWD0 are declared volatile inside InitGeometry because the original stores w and h to them and immediately reloads both from memory for the aspect divide, whereas a plain declaration lets the compiler forward the stored registers; that block-scope volatile declaration also propagates to the file-scope symbols in GCC 2.7.2, so the clip rectangle's width and height must cast through u_short * to keep their halfword loads.
+  The original reads only the low halfword.
 - `src/lib/math/muldf3.c`, `__muldf3`: `DoubleBits savedExponent;`
-  The raw exponent sum is held in a DoubleBits local so the compiler keeps the initial exponent calculation before the mantissa calls and spills the sum to its own 8-byte stack slot.
-- `src/media_player.c`, at file scope: `extern int gVSyncCount;`
-  gVSyncCount is one four-byte common declared as plain int here and as volatile int in the clip unit and its header, matching the non-volatile halfword reads this unit emits against the volatile reads in the clip decoder.
-- `src/special_scenes.c`, at file scope: `int gWaitFrames;`
-  gWaitFrames is one four-byte common declared as int here and as unsigned short in the grid scene unit, matching the word loads and stores this unit emits and the halfword ones the other emits.
+  The original keeps the raw sum in memory, in an 8-byte, 8-aligned local.
 
 ## Kept with the cause not established
 

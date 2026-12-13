@@ -21,10 +21,15 @@ typedef struct {
     u_char u, v, width, height, rows;
 } MessageImage;
 
+/* The rotated tiles in InitMenuQuads exchange the two axes. */
+typedef struct {
+    u_char vertical, horizontal;
+} TileMirror;
+
 extern SpriteQuad gMessageWindowQuads[8];
 extern GsSPRITE gMessageSprite;
 extern u_char gTileNumbers[52];
-extern u_char gTileMirror[50][2];
+extern TileMirror gTileMirror[50];
 extern MessageImage gMessageImages[17];
 extern MenuItem gMenuItems[5];
 extern u_char gTileFlipDelay[49];

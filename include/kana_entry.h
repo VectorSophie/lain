@@ -29,12 +29,16 @@ typedef struct {
     u_char text[8];
 } KanaEntry;
 
+extern u_char gRomajiVowels[];
+extern u_char gRomajiConsonants[];
+extern u_char gRomajiYVowels[];
+extern u_char gRomajiVoicedConsonants[];
 extern u_long *gStripTim;
 extern SpriteDesc gStartScreenSprites[29];
 extern u_short gKanaGridX[10][10];
 extern u_char gKanaGridY[10][10];
 extern u_char gKanaCellShades[84];
-extern u_char gKanaTilePositions[8][2];
+extern SpritePosition8 gKanaTilePositions[8];
 extern u_char gPlayerName[56];
 
 int RunStartScreen(void);

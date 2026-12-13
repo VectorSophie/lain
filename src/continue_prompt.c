@@ -82,15 +82,15 @@ int RunContinuePrompt(void)
         ReadPadEvent();
         switch (gPadEvent) {
         case PAD_EVENT_UP: case PAD_EVENT_UP_LEFT: case PAD_EVENT_UP_RIGHT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             choice = CONTINUE_CHOICE_END;
             break;
         case PAD_EVENT_DOWN: case PAD_EVENT_DOWN_LEFT: case PAD_EVENT_DOWN_RIGHT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             choice = CONTINUE_CHOICE_CONTINUE;
             break;
         case PAD_EVENT_CIRCLE:
-            PlaySound(0);
+            PlaySound(SFX_SELECT);
             if (choice == CONTINUE_CHOICE_END) {
                 result = GRID_MENU_EXIT_START;
             } else {

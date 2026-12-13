@@ -36,9 +36,9 @@ The discs differ only in the data they carry. Each is one MODE2/2352 data track:
   ([docs/building.md](docs/building.md#runtime-verification)).
 - **Sony's libraries are source too, checked another way.** Sony compiled Runtime Library 4.3, LIBSN apart,
   with a GNU C 2.7.2 and an assembler that no kit ships. Across the sixteen Sony library archives named in
-  `config/lain/SLPS.LNK`, the tree contains 445 Sony module sources in `src/lib`: 302 C modules (no compiled-C
-  module remains in assembly) and 143 hand-written MIPS assembly and static data modules (BIOS stubs, GTE
-  coprocessor wrappers and fast-TMD loops, MDEC VLC, LIBSN host traps, and SPU reverb tables); the linker selects
+  `config/lain/SLPS.LNK`, the tree contains 445 Sony module sources in `src/lib`: 308 C modules, including
+  the SPU reverb presets and GTE lookup tables, and 137 assembly modules (including BIOS stubs, GTE
+  coprocessor wrappers and fast-TMD loops, MDEC VLC and LIBSN host traps); the linker selects
   only the archive members the game references, alongside the separate `NITRBS` library. Each source module was
   checked against its archive member (or, for six non-stock LIBPAD modules, against the executable) with a GNU C
   2.7.2 built from its released source, LIBSN's with the DOS tools of earlier kits—an archive-object check distinct
@@ -81,7 +81,7 @@ game links in a form the 4.3 kit's archive does not hold, are taken from your ex
 
 ### Verifying with `build.sh`
 
-With the PsyQ 4.3 kit and your own copy of the executable (`SLPS_016.03`, from either disc):
+With the PsyQ 4.3 kit and your own copy of the executable (`SLPS_016.03` or `SLPS_016.04`, from either disc):
 
 ```
 PSYQ_4_3=/path/to/psyq-4.3 SLPS_EXE=/path/to/SLPS_016.03 sh build.sh
@@ -93,9 +93,9 @@ on Windows they run directly (from Git Bash, for one), elsewhere `WIN32_RUNNER` 
 one. `sh build.sh --help` lists every variable and option. A run that reproduces the retail executable ends
 with `Verified 1 executable(s) cleanly.`; any input or result whose SHA-256 differs stops it with an error.
 
-[`.github/workflows/verify.yml`](.github/workflows/verify.yml) triggers on pushes to the repository and runs
-`build.sh` when build inputs are configured; without configured inputs, non-fork runs publish the committed
-report without CI compilation, and unconfigured forks skip build and upload.
+`.github/workflows/verify.yml` publishes the committed objdiff match report under `config/lain/reports/` on
+pushes to `master` without compiling in CI and skips cleanly on forks. Local byte-for-byte verification runs
+through `sh build.sh`; the period toolchains and retail executable are not in this repository.
 
 ## Layout
 
@@ -112,6 +112,7 @@ report without CI compilation, and unconfigured forks skip build and upload.
 ## Documents
 
 - [docs/building.md](docs/building.md): period tools, compiler flags, library recipes, link inputs, runtime verification, and `build.sh`.
+- [docs/assembly.md](docs/assembly.md): assembly units and data layout constraints.
 - [docs/program-map.md](docs/program-map.md): program organisation, memory layout, end-to-end node trace, and subsystem index.
 - [docs/formats.md](docs/formats.md): disc file layout and binary formats with the routines that read each.
 - [docs/names.md](docs/names.md): original image strings, naming conventions, and program vocabulary.

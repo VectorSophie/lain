@@ -137,10 +137,10 @@ void SetMenuTileImage(int index)
         gMenuQuads[slot].u = (gTileNumbers[index] - 13) * 16;
         gMenuQuads[slot].v = 216;
     }
-    if (gTileMirror[index][0] != 0) {
+    if (gTileMirror[index].vertical != 0) {
         gMenuQuads[slot].attribute |= 0x400000;
     }
-    if (gTileMirror[index][1] != 0) {
+    if (gTileMirror[index].horizontal != 0) {
         gMenuQuads[slot].attribute |= 0x800000;
     }
 }
@@ -160,10 +160,10 @@ void SetTileGridImage(int index)
         gMenuQuads[slot].u = (gTileNumbers[index] - 13) * 16;
         gMenuQuads[slot].v = 216;
     }
-    if (gTileMirror[index][0] != 0) {
+    if (gTileMirror[index].vertical != 0) {
         gMenuQuads[slot].attribute |= 0x400000;
     }
-    if (gTileMirror[index][1] != 0) {
+    if (gTileMirror[index].horizontal != 0) {
         gMenuQuads[slot].attribute |= 0x800000;
     }
 }
@@ -198,10 +198,10 @@ void InitMenuQuads(void)
         gMenuQuads[slot].h = 14;
         gMenuQuads[slot].u = 0;
         gMenuQuads[slot].v = 232;
-        if (gTileMirror[i][0] != 0) {
+        if (gTileMirror[i].vertical != 0) {
             gMenuQuads[slot].attribute |= 0x800000;
         }
-        if (gTileMirror[i][1] != 0) {
+        if (gTileMirror[i].horizontal != 0) {
             gMenuQuads[slot].attribute |= 0x400000;
         }
         gMenuQuads[slot].rotateX = 0;
@@ -728,18 +728,18 @@ int UpdateSystemMenu(void)
         case PAD_EVENT_UP:
         case PAD_EVENT_UP_LEFT:
         case PAD_EVENT_UP_RIGHT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             result = 1;
             break;
         case PAD_EVENT_DOWN:
         case PAD_EVENT_DOWN_LEFT:
         case PAD_EVENT_DOWN_RIGHT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             result = -1;
             break;
         case PAD_EVENT_CIRCLE:
             result = 2;
-            PlaySound(0);
+            PlaySound(SFX_SELECT);
             break;
         default:
             result = 0;
@@ -754,7 +754,7 @@ int UpdateSystemMenu(void)
                 DrawSystemMenuExcept(gPreviousMenuItem, gMenuItem);
                 gMenuAnimating = 1;
                 gMenuState = MENU_MOVE;
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 break;
             }
         } else if (result < 0) {
@@ -766,7 +766,7 @@ int UpdateSystemMenu(void)
                 DrawSystemMenuExcept(gPreviousMenuItem, gMenuItem);
                 gMenuAnimating = 1;
                 gMenuState = MENU_MOVE;
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
                 break;
             }
         } else if (result == 2) {
@@ -802,18 +802,18 @@ int UpdateSystemMenu(void)
         case PAD_EVENT_UP_LEFT:
         case PAD_EVENT_LEFT:
         case PAD_EVENT_DOWN_LEFT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             result = -1;
             break;
         case PAD_EVENT_UP_RIGHT:
         case PAD_EVENT_RIGHT:
         case PAD_EVENT_DOWN_RIGHT:
-            PlaySound(1);
+            PlaySound(SFX_CURSOR_MOVE);
             result = 1;
             break;
         case PAD_EVENT_CIRCLE:
             result = 2;
-            PlaySound(26);
+            PlaySound(SFX_CONFIRM);
             break;
         default:
             result = 0;
@@ -822,12 +822,12 @@ int UpdateSystemMenu(void)
         if (result < 0) {
             if (gConfirmYes == 0) {
                 gConfirmYes = 1;
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
             }
         } else if (result == 1) {
             if (gConfirmYes != 0) {
                 gConfirmYes = 0;
-                PlaySound(1);
+                PlaySound(SFX_CURSOR_MOVE);
             }
         }
         if (gConfirmYes != 0) {
@@ -893,12 +893,12 @@ int UpdateSystemMenu(void)
             if (result != 1) {
                 switch (-result) {
                 case McErrCardNotExist:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                     gMenuCounter = 120;
                     break;
                 case McErrCardInvalid:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                     gMenuCounter = 120;
                     break;
@@ -919,12 +919,12 @@ int UpdateSystemMenu(void)
                 gMemCardStep++;
                 break;
             case McErrCardNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                 gMenuCounter = 120;
                 break;
             case McErrCardInvalid:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                 gMenuCounter = 120;
                 break;
@@ -932,7 +932,7 @@ int UpdateSystemMenu(void)
                 gMemCardStep = MEMCARD_SAVE_FORMAT_CHECK_INIT;
                 break;
             case McErrFileNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_CREATE;
                 break;
             }
@@ -958,7 +958,7 @@ int UpdateSystemMenu(void)
             }
             if (gPadEvent != PAD_EVENT_NONE) {
                 if (gPadEvent == PAD_EVENT_START) {
-                    PlaySound(26);
+                    PlaySound(SFX_CONFIRM);
                     if (gMemCardAcceptPending == 0) {
                         DrawMessageWindow(MESSAGE_SAVING);
                         gMemCardStep++;
@@ -967,7 +967,7 @@ int UpdateSystemMenu(void)
                         gMemCardStep = MEMCARD_SAVE_WAIT_OVERWRITE_SYNC;
                     }
                 } else {
-                    PlaySound(27);
+                    PlaySound(SFX_CANCEL);
                     if (gMemCardAcceptPending == 0) {
                         gMenuState = MENU_CHOOSE;
                         CloseMemCardFile();
@@ -998,12 +998,12 @@ int UpdateSystemMenu(void)
                 } else {
                     switch (-result) {
                     case McErrCardNotExist:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                         gMenuCounter = 120;
                         break;
                     case McErrCardInvalid:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                         gMenuCounter = 120;
                         break;
@@ -1053,13 +1053,13 @@ int UpdateSystemMenu(void)
                                 gMemCardStep = MEMCARD_SAVE_CONFIRM_OVERWRITE;
                                 break;
                             case McErrCardNotExist:
-                                PlaySound(28);
+                                PlaySound(SFX_ALERT);
                                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                                 gMenuCounter = 120;
                                 CloseMemCardFile();
                                 break;
                             case McErrCardInvalid:
-                                PlaySound(28);
+                                PlaySound(SFX_ALERT);
                                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                                 gMenuCounter = 120;
                                 CloseMemCardFile();
@@ -1107,7 +1107,7 @@ int UpdateSystemMenu(void)
             }
             if (gPadEvent != PAD_EVENT_NONE) {
                 if (gPadEvent == PAD_EVENT_START) {
-                    PlaySound(26);
+                    PlaySound(SFX_CONFIRM);
                     if (gMemCardAcceptPending == 0) {
                         DrawMessageWindow(MESSAGE_FORMATTING);
                         gMemCardStep++;
@@ -1116,7 +1116,7 @@ int UpdateSystemMenu(void)
                         gMemCardStep = MEMCARD_SAVE_WAIT_FORMAT_SYNC;
                     }
                 } else {
-                    PlaySound(27);
+                    PlaySound(SFX_CANCEL);
                     if (gMemCardAcceptPending == 0) {
                         gMenuState = MENU_CHOOSE;
                     } else {
@@ -1134,12 +1134,12 @@ int UpdateSystemMenu(void)
                 DrawMessageWindow(MESSAGE_FORMATTED);
                 break;
             case McErrCardNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                 gMenuCounter = 120;
                 break;
             case McErrCardInvalid:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                 gMenuCounter = 120;
                 break;
@@ -1157,12 +1157,12 @@ int UpdateSystemMenu(void)
                 } else {
                     switch (-result) {
                     case McErrCardNotExist:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                         gMenuCounter = 120;
                         break;
                     case McErrCardInvalid:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                         gMenuCounter = 120;
                         break;
@@ -1171,7 +1171,7 @@ int UpdateSystemMenu(void)
                         break;
                     case McErrNotFormat:
                         if (++gMenuCounter == 5) {
-                            PlaySound(28);
+                            PlaySound(SFX_ALERT);
                             gMemCardStep = MEMCARD_SAVE_SHOW_FORMAT;
                         } else {
                             gMemCardStep = MEMCARD_SAVE_FORMAT_CHECK_ACCEPT;
@@ -1214,13 +1214,13 @@ int UpdateSystemMenu(void)
                                 gMemCardStep = MEMCARD_SAVE_CONFIRM_FORMAT;
                                 break;
                             case McErrCardNotExist:
-                                PlaySound(28);
+                                PlaySound(SFX_ALERT);
                                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                                 gMenuCounter = 120;
                                 CloseMemCardFile();
                                 break;
                             case McErrCardInvalid:
-                                PlaySound(28);
+                                PlaySound(SFX_ALERT);
                                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                                 gMenuCounter = 120;
                                 CloseMemCardFile();
@@ -1241,12 +1241,12 @@ int UpdateSystemMenu(void)
                 gMemCardStep++;
                 break;
             case McErrCardNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                 gMenuCounter = 120;
                 break;
             case McErrCardInvalid:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                 gMenuCounter = 120;
                 break;
@@ -1254,7 +1254,7 @@ int UpdateSystemMenu(void)
                 gMemCardStep = MEMCARD_SAVE_FORMAT_CHECK_INIT;
                 break;
             case McErrBlockFull:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_FULL;
                 gMenuCounter = 120;
                 break;
@@ -1266,12 +1266,12 @@ int UpdateSystemMenu(void)
                 gMemCardStep = MEMCARD_SAVE_START_WRITE;
                 break;
             case McErrCardNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_NO_CARD;
                 gMenuCounter = 120;
                 break;
             case McErrCardInvalid:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_SAVE_ERR_INVALID;
                 gMenuCounter = 120;
                 break;
@@ -1310,12 +1310,12 @@ int UpdateSystemMenu(void)
             if (result != 1) {
                 switch (-result) {
                 case McErrCardNotExist:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     gMemCardStep = MEMCARD_LOAD_ERR_NO_CARD;
                     gMenuCounter = 120;
                     break;
                 case McErrCardInvalid:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     gMemCardStep = MEMCARD_LOAD_ERR_INVALID;
                     gMenuCounter = 120;
                     break;
@@ -1323,7 +1323,7 @@ int UpdateSystemMenu(void)
                     gMemCardStep = MEMCARD_LOAD_ACCEPT;
                     break;
                 case McErrNotFormat:
-                    PlaySound(28);
+                    PlaySound(SFX_ALERT);
                     gMemCardStep = MEMCARD_LOAD_ERR_UNFORMATTED;
                     gMenuCounter = 120;
                     break;
@@ -1339,22 +1339,22 @@ int UpdateSystemMenu(void)
                 gMemCardStep++;
                 break;
             case McErrCardNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_LOAD_ERR_NO_CARD;
                 gMenuCounter = 120;
                 break;
             case McErrCardInvalid:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_LOAD_ERR_INVALID;
                 gMenuCounter = 120;
                 break;
             case McErrNotFormat:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_LOAD_ERR_UNFORMATTED;
                 gMenuCounter = 120;
                 break;
             case McErrFileNotExist:
-                PlaySound(28);
+                PlaySound(SFX_ALERT);
                 gMemCardStep = MEMCARD_LOAD_ERR_NO_FILE;
                 gMenuCounter = 120;
                 break;
@@ -1382,7 +1382,7 @@ int UpdateSystemMenu(void)
                     switch (-result) {
                     case McErrCardNotExist:
                         if (--gMenuCounter == 0) {
-                            PlaySound(28);
+                            PlaySound(SFX_ALERT);
                             gMemCardStep = MEMCARD_LOAD_ERR_NO_CARD;
                             gMenuCounter = 120;
                         } else {
@@ -1392,7 +1392,7 @@ int UpdateSystemMenu(void)
                         FreeHeapBlock(gMemCardBuffer);
                         break;
                     case McErrCardInvalid:
-                        PlaySound(28);
+                        PlaySound(SFX_ALERT);
                         gMemCardStep = MEMCARD_LOAD_ERR_INVALID;
                         gMenuCounter = 120;
                         FreeHeapBlock(gMemCardBuffer);
@@ -1748,7 +1748,7 @@ u_char gTileNumbers[52] = {
     16, 15, 14, 13, 9, 10, 11, 12, 11, 10, 9, 5, 6, 7, 8, 7, 6, 5, 1, 2, 3, 4, 3, 2,
     1, 0, 0, 0,
 };
-u_char gTileMirror[50][2] = {
+TileMirror gTileMirror[50] = {
     { 0, 0 },
     { 0, 0 },
     { 0, 0 },

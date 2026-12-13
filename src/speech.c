@@ -176,11 +176,6 @@ int LoadSpeechClip(char *name)
     return 1;
 }
 
-typedef struct {
-    u_char symbols[7];
-} SingleKana;
-
-extern SingleKana gSingleKanaSymbols[];
 u_char gPreviousPhoneticSymbol;
 short *gSpeechPcm;
 

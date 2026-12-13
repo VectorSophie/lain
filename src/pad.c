@@ -9,17 +9,30 @@ short gPadEvent;
 short gSceneCommand;
 
 short gLastPadEvent;
-/*
- * LIBPAD's receive buffers, port 1's then port 2's. In each: [0] 0 when the pad answered; [1] its type
- * in the high nibble (4 digital, 7 analog); [2] and [3] the buttons as the high and low byte of
- * libetc.h's PAD masks, a bit clear while held; [4] [5] the right stick's X and Y, [6] [7] the left's,
- * 0x80 at rest.
- */
-static u_char sPadBuffer[2][36];
+
+/* LIBPAD reserves 36 bytes per port. Buttons are active low, high byte of the
+ * libetc.h PAD masks first. The four analog axes rest at 0x80. */
+typedef struct {
+    u_char status;
+    u_char typeAndLength;
+    u_char buttonsHi, buttonsLo;
+    u_char rightX, rightY;
+    u_char leftX, leftY;
+    u_char payload[28];
+} PadPacket;
+
+static PadPacket sPadBuffer[2];
+
+enum {
+    PAD_TYPE_DIGITAL = 4,
+    PAD_TYPE_ANALOG = 7,
+    STICK_NEUTRAL_MIN = 0x50,
+    STICK_NEUTRAL_MAX = 0xb0
+};
 
 void ReadPadDirection(void)
 {
-    unsigned int buttons = sPadBuffer[0][2];
+    unsigned int buttons = sPadBuffer[0].buttonsHi;
 
     if (!(buttons & (PADLup >> 8))) {
         if (!(buttons & (PADLleft >> 8))) {
@@ -53,54 +66,54 @@ void ReadPadEvent(void)
 
     gPadEvent = PAD_EVENT_NONE;
     if ((unsigned int)PadGetState(0) >= PadStateFindCTP1) {
-        padType = (unsigned int)sPadBuffer[0][1] >> 4;
-        if (sPadBuffer[0][0] == 0 && (padType == 4 || padType == 7)) {
-            if (!(sPadBuffer[0][3] & PADRright)) {
+        padType = (unsigned int)sPadBuffer[0].typeAndLength >> 4;
+        if (sPadBuffer[0].status == 0 && (padType == PAD_TYPE_DIGITAL || padType == PAD_TYPE_ANALOG)) {
+            if (!(sPadBuffer[0].buttonsLo & PADRright)) {
                 gPadEvent = PAD_EVENT_CIRCLE;
-            } else if (!(sPadBuffer[0][3] & PADRdown)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADRdown)) {
                 gPadEvent = PAD_EVENT_CROSS;
-            } else if (!(sPadBuffer[0][2] & (PADstart >> 8))) {
+            } else if (!(sPadBuffer[0].buttonsHi & (PADstart >> 8))) {
                 gPadEvent = PAD_EVENT_START;
-            } else if (!(sPadBuffer[0][3] & PADRup) || !(sPadBuffer[0][2] & (PADselect >> 8))) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADRup) || !(sPadBuffer[0].buttonsHi & (PADselect >> 8))) {
                 gPadEvent = PAD_EVENT_TRIANGLE;
-            } else if (!(sPadBuffer[0][3] & PADRleft)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADRleft)) {
                 gPadEvent = PAD_EVENT_SQUARE;
-            } else if (!(sPadBuffer[0][3] & PADL1)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADL1)) {
                 gPadEvent = PAD_EVENT_L1;
-            } else if (!(sPadBuffer[0][3] & PADL2)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADL2)) {
                 gPadEvent = PAD_EVENT_L2;
-            } else if (!(sPadBuffer[0][3] & PADR1)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADR1)) {
                 gPadEvent = PAD_EVENT_R1;
-            } else if (!(sPadBuffer[0][3] & PADR2)) {
+            } else if (!(sPadBuffer[0].buttonsLo & PADR2)) {
                 gPadEvent = PAD_EVENT_R2;
-            } else if (padType == 7) {
-                if (sPadBuffer[0][4] < 0x50) {
+            } else if (padType == PAD_TYPE_ANALOG) {
+                if (sPadBuffer[0].rightX < STICK_NEUTRAL_MIN) {
                     gPadEvent = PAD_EVENT_L1;
-                } else if (sPadBuffer[0][4] >= 0xb1) {
+                } else if (sPadBuffer[0].rightX > STICK_NEUTRAL_MAX) {
                     gPadEvent = PAD_EVENT_R1;
-                } else if (sPadBuffer[0][5] < 0x50) {
+                } else if (sPadBuffer[0].rightY < STICK_NEUTRAL_MIN) {
                     gPadEvent = PAD_EVENT_RIGHT_STICK_UP;
-                } else if (sPadBuffer[0][5] >= 0xb1) {
+                } else if (sPadBuffer[0].rightY > STICK_NEUTRAL_MAX) {
                     gPadEvent = PAD_EVENT_RIGHT_STICK_DOWN;
-                } else if (sPadBuffer[0][7] < 0x50) {
-                    if (sPadBuffer[0][6] < 0x50) {
+                } else if (sPadBuffer[0].leftY < STICK_NEUTRAL_MIN) {
+                    if (sPadBuffer[0].leftX < STICK_NEUTRAL_MIN) {
                         gPadEvent = PAD_EVENT_UP_LEFT;
-                    } else if (sPadBuffer[0][6] >= 0xb1) {
+                    } else if (sPadBuffer[0].leftX > STICK_NEUTRAL_MAX) {
                         gPadEvent = PAD_EVENT_UP_RIGHT;
                     } else {
                         gPadEvent = PAD_EVENT_UP;
                     }
-                } else if (sPadBuffer[0][7] >= 0xb1) {
-                    if (sPadBuffer[0][6] < 0x50) {
+                } else if (sPadBuffer[0].leftY > STICK_NEUTRAL_MAX) {
+                    if (sPadBuffer[0].leftX < STICK_NEUTRAL_MIN) {
                         gPadEvent = PAD_EVENT_DOWN_LEFT;
-                    } else if (sPadBuffer[0][6] >= 0xb1) {
+                    } else if (sPadBuffer[0].leftX > STICK_NEUTRAL_MAX) {
                         gPadEvent = PAD_EVENT_DOWN_RIGHT;
                     } else {
                         gPadEvent = PAD_EVENT_DOWN;
                     }
-                } else if (sPadBuffer[0][6] < 0x50) {
+                } else if (sPadBuffer[0].leftX < STICK_NEUTRAL_MIN) {
                     gPadEvent = PAD_EVENT_LEFT;
-                } else if (sPadBuffer[0][6] >= 0xb1) {
+                } else if (sPadBuffer[0].leftX > STICK_NEUTRAL_MAX) {
                     gPadEvent = PAD_EVENT_RIGHT;
                 } else {
                     ReadPadDirection();
@@ -123,7 +136,7 @@ void InitPads(void)
     gPadEvent = PAD_EVENT_NONE;
     gLastPadEvent = PAD_EVENT_NONE;
     gSceneCommand = SCENE_CMD_NONE;
-    PadInitDirect(sPadBuffer[0], sPadBuffer[1]);
+    PadInitDirect((u_char *)&sPadBuffer[0], (u_char *)&sPadBuffer[1]);
     PadStartCom();
 }
 

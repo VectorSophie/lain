@@ -8,6 +8,11 @@ typedef struct {
     float y;
 } CurvePoint;
 
+typedef struct {
+    u_char symbols[7];
+} SingleKana;
+
+extern SingleKana gSingleKanaSymbols[];
 extern char gSingleKanaWavFormat[];
 extern char gSyllableWavFormat[];
 extern CurvePoint gSpeechEnvelope[3];

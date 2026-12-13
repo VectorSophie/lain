@@ -337,7 +337,7 @@ DISPENV *PutDispEnv(DISPENV *de)
 		g->ctl(GP1_DISP_START | y << 10 | x);
 	}
 	r = &GEnv.disp.disp;
-	if (*(volatile u_long *)&GEnv.disp.isinter != *(u_long *)&de->isinter ||
+	if (*(u_long *)&GEnv.disp.isinter != *(u_long *)&de->isinter ||
 	    r->x != de->disp.x || r->y != de->disp.y ||
 	    r->w != de->disp.w || r->h != de->disp.h) {
 		de->pad0 = GetVideoMode();
@@ -869,8 +869,7 @@ static int get_alarm(void)
 {
 	if (alarm_time < VSync(-1) || alarm_count++ > GPU_ALARM_LIMIT) {
 		*GPU_STATUS;
-		printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x
-",
+		printf("GPU timeout:que=%d,stat=%08x,chcr=%08x,madr=%08x\n",
 			(_qin - _qout) & GPU_QUE_MASK, *GPU_STATUS, *DMA2_CHCR, *DMA2_MADR);
 		reset_mask = SetIntrMask(0);
 		_qin = _qout = 0;

@@ -8,6 +8,16 @@
 #include "heap.h"
 #include "vram_dump.h"
 
+typedef struct {
+    u_long magic;
+    u_long flags;
+    u_long clutBytes;
+    u_short clutX;
+    u_short clutY;
+    u_short clutW;
+    u_short clutH;
+} TimDumpHeader;
+
 void DumpVramTim(char *name, int pixelMode, int x, int y, int width, int height, int clutX, int clutY)
 {
     RECT rect;
@@ -16,6 +26,7 @@ void DumpVramTim(char *name, int pixelMode, int x, int y, int width, int height,
     int imageBytes;
     int remaining;
     char *image;
+    TimDumpHeader *tim;
     char *cursor;
     int fd;
 
@@ -47,15 +58,16 @@ void DumpVramTim(char *name, int pixelMode, int x, int y, int width, int height,
     if (image == 0) {
         return;
     }
+    tim = (TimDumpHeader *)image;
     cursor = image + 8;
-    ((u_long *)image)[0] = 16;
-    ((u_long *)image)[1] = (hasClut << 3) | pixelMode;
+    tim->magic = 16;
+    tim->flags = (hasClut << 3) | pixelMode;
     if (hasClut) {
-        ((u_long *)image)[2] = 524;
-        ((u_short *)image)[6] = 0;
-        ((u_short *)image)[7] = 0;
-        ((u_short *)image)[8] = 16;
-        ((u_short *)image)[9] = 16;
+        tim->clutBytes = 524;
+        tim->clutX = 0;
+        tim->clutY = 0;
+        tim->clutW = 16;
+        tim->clutH = 16;
         setRECT(&rect, clutX, clutY, 256, 1);
         StoreImage2(&rect, (u_long *)(image + 20));
         DrawSync(0);

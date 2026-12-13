@@ -17,6 +17,7 @@
 #include "nodes.h"
 #include "voice_screen.h"
 #include "cd.h"
+#include "clip.h"
 #include "graphics.h"
 #include "grid_menu.h"
 #include "heap.h"
@@ -37,8 +38,6 @@ enum MovieState {
     MOVIE_PLAYING
 };
 short gMovieState = MOVIE_DECODE_STILL;
-/* kept: this unit reads gVSyncCount as a plain int; include/clip.h and src/clip.c declare it volatile int */
-extern int gVSyncCount;
 short gMovieStartBlocked = 0; /* cleared in PlayMediaTrack and tested for 0 before starting a movie; never set nonzero */
 short gPlayerSelection = PLAYER_SELECT_PLAY;
 short gPlayerExit = 0;
@@ -127,7 +126,7 @@ int RunMediaPlayer(int track, short *endRollOrWord, short *imageParts)
     }
     if (gEndRollState == END_ROLL_PENDING) {
         if (gTrackXaFile == 0) {
-            gNodes[track].flags |= NODE_FLAG_OPENED;
+            gNodes[track].flags.value |= NODE_FLAG_OPENED;
         }
         PlayEndRoll();
         gTrackIndex = 733;
@@ -414,10 +413,10 @@ int PlayMediaTrack(void)
                         gEndRollState = END_ROLL_PENDING;
                     }
                     if (gTrackXaFile != 0 && gXaReading == 0) {
-                        PlaySound(26);
+                        PlaySound(SFX_CONFIRM);
                         StartXaTrack(gTracks[gTrackIndex].source);
                     } else if (gMovieStartBlocked == 0 && gMovieState == MOVIE_STILL && gTrackXaFile == 0) {
-                        PlaySound(26);
+                        PlaySound(SFX_CONFIRM);
                         gCaptionTargetX = 52;
                         gCaptionTargetY = 205;
                         memcpy(gNextCaptionText, "Exit", 5);
@@ -426,7 +425,7 @@ int PlayMediaTrack(void)
                         gMovieStartPending = 1;
                     }
                 } else if ((gPlayerSelection == PLAYER_SELECT_EXIT || gPlayerSelection == PLAYER_SELECT_WORD) && gEndRollState < END_ROLL_PENDING) {
-                    PlaySound(27);
+                    PlaySound(SFX_CANCEL);
                     gPlayerExit = 1;
                     gTrackDone = 1;
                     gTrackCancelled = 1;
@@ -449,7 +448,7 @@ int PlayMediaTrack(void)
                             sWordSprites[gIndex].cx = 16;
                         }
                         gPlayerSelection = PLAYER_SELECT_WORD_UP;
-                        PlaySound(1);
+                        PlaySound(SFX_CURSOR_MOVE);
                     }
                 }
                 if (gPadEvent == PAD_EVENT_DOWN) {
@@ -465,7 +464,7 @@ int PlayMediaTrack(void)
                             sWordSprites[gIndex].cx = 16;
                         }
                         gPlayerSelection = PLAYER_SELECT_WORD_DOWN;
-                        PlaySound(1);
+                        PlaySound(SFX_CURSOR_MOVE);
                     }
                 }
             }
@@ -494,18 +493,18 @@ int PlayMediaTrack(void)
                     if (++gWordRingPos[gIndex] >= 30) {
                         gWordRingPos[gIndex] = 0;
                     }
-                    sWordSprites[gIndex].x = gWordRing[gWordRingPos[gIndex]][0] + 6;
-                    sWordSprites[gIndex].y = gWordRing[gWordRingPos[gIndex]][1] + 3;
-                    InitSprite(&sWordPlates[gIndex], gWordRing[gWordRingPos[gIndex]][0],
-                                  gWordRing[gWordRingPos[gIndex]][1], 136, 16, gPlayerTPage, 0, 16, 448, 72, 0, 0, 0);
+                    sWordSprites[gIndex].x = gWordRing[gWordRingPos[gIndex]].x + 6;
+                    sWordSprites[gIndex].y = gWordRing[gWordRingPos[gIndex]].y + 3;
+                    InitSprite(&sWordPlates[gIndex], gWordRing[gWordRingPos[gIndex]].x,
+                                  gWordRing[gWordRingPos[gIndex]].y, 136, 16, gPlayerTPage, 0, 16, 448, 72, 0, 0, 0);
                 }
                 if (--gFocusRingPos < 0) {
                     gFocusRingPos = 29;
                 }
-                gFocusLines[0].y0 = gWordRing[gFocusRingPos][1] + 7;
-                gFocusLines[0].y1 = gWordRing[gFocusRingPos][1] + 7;
-                gFocusLines[1].x0 = gWordRing[gFocusRingPos][0] + 63;
-                gFocusLines[1].x1 = gWordRing[gFocusRingPos][0] + 63;
+                gFocusLines[0].y0 = gWordRing[gFocusRingPos].y + 7;
+                gFocusLines[0].y1 = gWordRing[gFocusRingPos].y + 7;
+                gFocusLines[1].x0 = gWordRing[gFocusRingPos].x + 63;
+                gFocusLines[1].x1 = gWordRing[gFocusRingPos].x + 63;
             }
             if (gPlayerSelection == PLAYER_SELECT_WORD_DOWN) {
                 if (gWordRingPos[0] == -1) {
@@ -518,18 +517,18 @@ int PlayMediaTrack(void)
                     if (--gWordRingPos[gIndex] < 0) {
                         gWordRingPos[gIndex] = 29;
                     }
-                    sWordSprites[gIndex].x = gWordRing[gWordRingPos[gIndex]][0] + 6;
-                    sWordSprites[gIndex].y = gWordRing[gWordRingPos[gIndex]][1] + 3;
-                    InitSprite(&sWordPlates[gIndex], gWordRing[gWordRingPos[gIndex]][0],
-                                  gWordRing[gWordRingPos[gIndex]][1], 136, 16, gPlayerTPage, 0, 16, 448, 72, 0, 0, 0);
+                    sWordSprites[gIndex].x = gWordRing[gWordRingPos[gIndex]].x + 6;
+                    sWordSprites[gIndex].y = gWordRing[gWordRingPos[gIndex]].y + 3;
+                    InitSprite(&sWordPlates[gIndex], gWordRing[gWordRingPos[gIndex]].x,
+                                  gWordRing[gWordRingPos[gIndex]].y, 136, 16, gPlayerTPage, 0, 16, 448, 72, 0, 0, 0);
                 }
                 if (++gFocusRingPos >= 30) {
                     gFocusRingPos = 0;
                 }
-                gFocusLines[0].y0 = gWordRing[gFocusRingPos][1] + 7;
-                gFocusLines[0].y1 = gWordRing[gFocusRingPos][1] + 7;
-                gFocusLines[1].x0 = gWordRing[gFocusRingPos][0] + 63;
-                gFocusLines[1].x1 = gWordRing[gFocusRingPos][0] + 63;
+                gFocusLines[0].y0 = gWordRing[gFocusRingPos].y + 7;
+                gFocusLines[0].y1 = gWordRing[gFocusRingPos].y + 7;
+                gFocusLines[1].x0 = gWordRing[gFocusRingPos].x + 63;
+                gFocusLines[1].x1 = gWordRing[gFocusRingPos].x + 63;
             }
             if (gPlayerSelection >= PLAYER_SELECT_WORD_UP) {
                 for (gIndex = 0; gIndex < 3; gIndex++) {
@@ -598,8 +597,6 @@ int PlayMediaTrack(void)
 
 short gMovieFrameNumbers[2];
 short gEndRollSegment;
-
-extern u_long StCdIntrFlag;
 
 void LoadDecodedSlice(void)
 {
@@ -721,9 +718,9 @@ static inline int ReadMovieFrame(MovieDecoder *dec)
     gChromaQuant = frame->chromaQuant;
     gMovieBitstreamHead = *frame->bitstream;
     if (gEndRollStillShown == 0) {
-        gUnpackVSyncs = gVSyncCount;
+        gUnpackVSyncs = gVSyncCount.low;
         UnpackNitrBsFrame(frame->bitstream, dec->runLevel[dec->runLevelIndex]);
-        gUnpackVSyncs = gVSyncCount - gUnpackVSyncs;
+        gUnpackVSyncs = gVSyncCount.low - gUnpackVSyncs;
     }
     StFreeRing((u_long *)frame);
     return 0;
@@ -1068,8 +1065,8 @@ int PlayEndRoll(void)
     gCompletedFrameIndex = 0;
     movieCount = 0;
     for (i = 0; i < NODE_COUNT; i++) {
-        if ((((u_int)gNodes[i].flags >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) == NODE_KIND_DC) {
-            flag = ((u_int)gNodes[i].flags >> NODE_FLAG_OPENED_BIT) & 1;
+        if ((((u_int)gNodes[i].flags.value >> NODE_FLAG_KIND_SHIFT) & NODE_FLAG_KIND_MASK) == NODE_KIND_DC) {
+            flag = ((u_int)gNodes[i].flags.value >> NODE_FLAG_OPENED_BIT) & 1;
             if (flag == 1) {
                 gEndRollSegments[movieCount].showStill = 0;
             } else {
@@ -2638,7 +2635,7 @@ Track gTracks[736] = {
 int gXaFiles[21] = {
     68, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 48, 49, 50, 51, 52, 53, 54, 55,
 };
-u_char gWordRing[30][2] = {
+SpritePosition8 gWordRing[30] = {
     { 40, 63 }, { 43, 63 }, { 50, 68 }, { 60, 76 }, { 71, 87 },
     { 89, 104 }, { 101, 117 }, { 112, 130 }, { 121, 140 }, { 129, 149 },
     { 133, 154 }, { 137, 158 }, { 139, 162 }, { 143, 165 }, { 145, 169 },

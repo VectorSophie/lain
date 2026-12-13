@@ -9,8 +9,13 @@ struct ClipFrameInfo {
     int soundCue;
 };
 
-/* Incremented by CountVSync from the VSyncCallback handler; src/media_player.c declares it as a plain int. */
-extern volatile int gVSyncCount;
+/* CountVSync advances the word. Movie unpack timing keeps only the low 16 bits. */
+typedef union {
+    volatile int ticks;
+    volatile short low;
+} VSyncCounter;
+
+extern VSyncCounter gVSyncCount;
 
 int DecodeClipFrame(struct ClipFrameInfo *info);
 void InitClipDecoder(int x, int y);

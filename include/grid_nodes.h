@@ -16,7 +16,7 @@ extern int gGridLevel;
 
 int IsNodeVisible(int id);
 void BuildNodeGrid(void);
-int FindNodeSharingWord();
+int FindNodeSharingWord(int start, int slot, short *outCell, short *outLevel);
 void MarkNodeOpened(int id, int soundPlayed);
 int PickCursorClipSet(void);
 int IsCursorNodeMedia(void);
