@@ -2,9 +2,7 @@
 #include <stdarg.h>
 #include "c2_int.h"
 
-/* The caller reserves a home slot for each of the four register arguments, and any
- * further arguments follow them on the stack: storing the three after format into
- * their slots makes the argument list va_start points at. */
+/* Original: Sony's LIBC2:PRINTF is a 4-argument K&R wrapper spilling $a1-$a3 via va_start; variadic ... emits a different prologue in GCC 2.7.2 */
 int printf(format, first, second, third)
 char *format;
 unsigned long first, second, third;

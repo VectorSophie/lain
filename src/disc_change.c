@@ -16,7 +16,7 @@
 
 static SpriteQuad sDiscChangeLines[24];
 
-GsSPRITE gDiscChangeSprites[10] = {
+static GsSPRITE gDiscChangeSprites[10] = {
     { 0x00, 48, 64, 0xe0, 0x18, getTPage(0, 2, 768, 256), 0x00, 0x00, 0, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* "DISC Change Request" */
     { 0x00, 96, 64, 0x88, 0x18, getTPage(0, 2, 768, 256), 0x00, 0x18, 0, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* "Change SITE" */
     { 0x00, 96, 125, 0x88, 0x10, getTPage(0, 2, 768, 256), 0x00, 0x30, 0, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* "Please insert" */
@@ -28,7 +28,7 @@ GsSPRITE gDiscChangeSprites[10] = {
     { 0x00, 108, 99, 0x68, 0x10, getTPage(0, 2, 768, 256), 0x88, 0x18, 16, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* "No DISC" */
     { 0x00, 126, 20, 0x60, 0x20, getTPage(0, 2, 768, 256), 0x68, 0x70, 0, 487, 0x80, 0x80, 0x80, 0, 0, 4096, 4096, 0 }, /* lain logo */
 };
-DVECTOR gDiscChangeLinePos[24] = {
+static DVECTOR gDiscChangeLinePos[24] = {
     { 16, 84 },
     { 160, 84 },
     { 16, 88 },
@@ -55,7 +55,7 @@ DVECTOR gDiscChangeLinePos[24] = {
     { 160, 178 },
 };
 
-void DrawDiscChangeScreen(int siteChange, int checked, int status)
+static void DrawDiscChangeScreen(int siteChange, int checked, int status)
 {
     int i;
     int show;

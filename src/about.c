@@ -14,7 +14,7 @@
 #include "napk.h"
 #include "sound.h"
 
-void UploadAboutWindow(int pos, u_long *filler, u_long *first, u_long *second, u_long *third)
+static void UploadAboutWindow(int pos, u_long *filler, u_long *first, u_long *second, u_long *third)
 {
     RECT rect;
     TIM_IMAGE tim;

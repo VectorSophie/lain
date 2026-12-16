@@ -41,9 +41,9 @@ The discs differ only in the data they carry. Each is one MODE2/2352 data track:
   coprocessor wrappers and fast-TMD loops, MDEC VLC and LIBSN host traps); the linker selects
   only the archive members the game references, alongside the separate `NITRBS` library. Each source module was
   checked against its archive member (or, for six non-stock LIBPAD modules, against the executable) with a GNU C
-  2.7.2 built from its released source, LIBSN's with the DOS tools of earlier kits—an archive-object check distinct
-  from what the linker places in `SLPS`. No tool of the 4.3 kit can repeat that check, so a build from period tools
-  links the kit's own archives, as the game's authors did.
+  2.7.2 built from its released source, and LIBSN's with the DOS tools of earlier kits, as an archive-object check
+  distinct from what the linker places in `SLPS`. No tool of the 4.3 kit can repeat that check, so a build from
+  period tools links the kit's own archives, as the game's authors did.
 - **One link input is not source:** the order in which the linker placed the uninitialized globals
   (`config/lain/commons.tsv`). It follows the authors' names, which are lost.
 - **What matching means here.** The executable matches when the tools turn this source into the bytes the
@@ -53,21 +53,21 @@ The discs differ only in the data they carry. Each is one MODE2/2352 data track:
 - **Only the executable is rebuilt.** Everything else on the discs (clips, images, movies, sound, voice) is data
   the game reads, described in [docs/formats.md](docs/formats.md).
 
-## Architectural Highlights
+## Architecture
 
-- **716-node cylindrical site graph:** 716 entries live in one 40-byte `Node` table (`gNodes`: 453 Site A and 263
-  Site B, with ten off-grid `Env` entries at `gridPos == 0`); the on-grid entries occupy 22 Site A and 13 Site B
-  three-row levels driven by `RunGridMenu`'s state machines rather than a script VM
-  ([docs/program-map.md](docs/program-map.md), [docs/systems/nodes.md](docs/systems/nodes.md)).
-- **Two distinct media clocks:** streamed `.STR` movies unpack custom `NITR-BS REV1.3` frames from a 32-sector
-  ring through the MDEC slice callback into VRAM, while XA tracks stream via `CdlSetfilter` with sector polling in
-  vertical blank and `SpuReadDecodedData` driving the 15-bar level meter ([docs/systems/media-player.md](docs/systems/media-player.md)).
-- **Masked `LAPKS.BIN` clip compositing:** Lain's animations on the grid decode frame by frame from `LAPKS.BIN`
-  with per-frame transparency masks and composite as 16-bit sprites inside the 3D cylinder scene
-  ([docs/systems/clips.md](docs/systems/clips.md), [docs/systems/grid.md](docs/systems/grid.md)).
-- **Shared two-disc memory card format:** both discs save and reload `BISLPS-01603LAINdata` in 28 pages of 128
-  bytes—a 512-byte Shift-JIS header, 27-page XOR checksums, and a 4-byte state slice per node (upper half of
-  `flags` plus `unlockedBy`) ([docs/systems/memory-card.md](docs/systems/memory-card.md)).
+- 716 entries live in one 40-byte `Node` table (`gNodes`: 453 Site A and 263 Site B, with ten off-grid `Env`
+  entries at `gridPos == 0`); the on-grid entries occupy 22 Site A and 13 Site B three-row levels driven by
+  `RunGridMenu`'s state machines rather than a script VM ([docs/program-map.md](docs/program-map.md),
+  [docs/systems/nodes.md](docs/systems/nodes.md)).
+- Streamed `.STR` movies unpack custom `NITR-BS REV1.3` frames from a 32-sector ring through the MDEC slice
+  callback into VRAM, while XA tracks stream via `CdlSetfilter` with sector polling in vertical blank and
+  `SpuReadDecodedData` driving the 15-bar level meter ([docs/systems/media-player.md](docs/systems/media-player.md)).
+- Lain's animations on the grid decode frame by frame from `LAPKS.BIN` with per-frame transparency masks and
+  composite as 16-bit sprites inside the 3D cylinder scene ([docs/systems/clips.md](docs/systems/clips.md),
+  [docs/systems/grid.md](docs/systems/grid.md)).
+- Both discs save and reload `BISLPS-01603LAINdata` in 28 pages of 128 bytes: a 512-byte Shift-JIS header,
+  27-page XOR checksums, and a 4-byte state slice per node (upper half of `flags` plus `unlockedBy`;
+  [docs/systems/memory-card.md](docs/systems/memory-card.md)).
 
 ## The build
 
@@ -107,7 +107,7 @@ through `sh build.sh`; the period toolchains and retail executable are not in th
 | `config/lain/` | The build as tables (`tools.tsv`, `flags.tsv`, `builds.tsv`, `libraries.tsv`, `assets.tsv`, `stated.tsv`, `headers.sha256`), the linker command file `SLPS.LNK`, the declared commons order `commons.tsv`, and the match report `reports/SLPS_016.03.json`. |
 | `build.sh` | Standalone POSIX build and verification script generated from `config/lain/`. |
 | `docs/` | The documents below. |
-| `assets/` | Cover art; the progress images live on the `pages` branch. |
+| `assets/` | Redrawn PC-98 style pixel-art cover; the progress images live on the `pages` branch. |
 
 ## Documents
 
@@ -122,9 +122,11 @@ through `sh build.sh`; the period toolchains and retail executable are not in th
 
 ## Licence
 
-Original game: **Serial Experiments Lain** © 1998 Pioneer LDC. No original game files are in this repository.
+Original game: **Serial Experiments Lain** © 1998 Pioneer LDC. No original game files are in this repository;
+the cover image in `assets/` is redrawn PC-98 style pixel art, not a scan or downsampled photograph of retail
+box art.
 
-The material authored here — reconstructed source text, names, comments, documentation and build
-configuration — is licensed under both the Viral Public License ([LICENSE-VPL](LICENSE-VPL)) and the Source
+The material authored here (reconstructed source text, names, comments, documentation, and build
+configuration) is licensed under both the Viral Public License ([LICENSE-VPL](LICENSE-VPL)) and the Source
 Seppuku License ([LICENSE-SSL](LICENSE-SSL)). That grant covers only what is authored here; the original game
 and Sony's PlayStation SDK remain their respective owners'.

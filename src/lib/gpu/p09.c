@@ -4,5 +4,5 @@
 
 void TermPrim(void *p)
 {
-    termPrim(p);
+    setaddr(p, 0xffffff);
 }

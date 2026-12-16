@@ -24,18 +24,18 @@ void InitCARD(long mode)
     ExitCriticalSection();
 }
 
-/* returns no value */
 long StartCARD(void)
 {
     EnterCriticalSection();
     StartCARD2();
     ChangeClearPAD(0);
     ExitCriticalSection();
+    /* Original: Sony's LIBAPI.H declares StartCARD returning long, while LIBCARD:INIT returns with no value */
 }
 
-/* returns no value */
 long StopCARD(void)
 {
     StopCARD2();
     _ExitCard();
+    /* Original: Sony's LIBAPI.H declares StopCARD returning long, while LIBCARD:INIT returns with no value */
 }

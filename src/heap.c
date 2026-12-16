@@ -19,15 +19,15 @@ enum {
     HEAP_USED_TAG = 0x55736521
 };
 
-void *gHeapBase = 0;
+static void *gHeapBase = 0;
 
-int gHeapSize = -1;
+static int gHeapSize = -1;
 
-int gHeapPeakUsed = 0;
+static int gHeapPeakUsed = 0;
 
-int gHeapUsed = 0;
+static int gHeapUsed = 0;
 
-HeapBlock *gHeapSearchStart = 0;
+static HeapBlock *gHeapSearchStart = 0;
 
 void *AllocHeapBlock(int size)
 {
@@ -85,7 +85,7 @@ void *AllocHeapBlock(int size)
     return 0;
 }
 
-int FreeHeapBlock(void *address)
+void FreeHeapBlock(void *address)
 {
     HeapBlock *block;
     HeapBlock *neighbor;

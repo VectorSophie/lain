@@ -169,6 +169,8 @@ typedef struct {
     unsigned char count;
 } PadComboReply;
 
+static unsigned char *sComboDst;
+
 static int recvActInfo(PadState *pad)
 {
     PadActReply *actReply;
@@ -177,7 +179,6 @@ static int recvActInfo(PadState *pad)
     PadActCombination *combo;
     int count;
     unsigned char *data;
-    static unsigned char *dst;
     int byte;
 
     switch (pad->configStep) {
@@ -231,9 +232,9 @@ static int recvActInfo(PadState *pad)
             count = 3;
             data = pad->rxBuffer + 5;
             if (pad->commandIndex == 0)
-                dst = combo->indices = (unsigned char *)&pad->combinations[pad->combinationCount];
+                sComboDst = combo->indices = (unsigned char *)&pad->combinations[pad->combinationCount];
             else
-                dst = combo->indices = combo[-1].indices + ((combo[-1].count + 3) & ~3);
+                sComboDst = combo->indices = combo[-1].indices + ((combo[-1].count + 3) & ~3);
         } else {
             count = 5;
             data = pad->rxBuffer + 3;
@@ -241,14 +242,14 @@ static int recvActInfo(PadState *pad)
         while (count--) {
             if (pad->combinationBytesLeft == 0)
                 break;
-            if (dst >= (unsigned char *)&pad->modeCount) {
+            if (sComboDst >= (unsigned char *)&pad->modeCount) {
                 pad->commandIndex = 0;
                 pad->combinationBytesLeft = 0;
                 return 0;
             }
-            if (*dst != *data)
+            if (*sComboDst != *data)
                 pad->confirmValue = 0xffff;
-            *dst++ = *data++;
+            *sComboDst++ = *data++;
             --pad->combinationBytesLeft;
         }
         if (pad->combinationBytesLeft != 0)

@@ -15,7 +15,7 @@
 #include "continue_prompt.h"
 
 static SpriteQuad sSpinningQuad;
-GsSPRITE gContinuePromptSprites[15] = {
+static GsSPRITE gContinuePromptSprites[15] = {
     { 0x00, 152, 88, 0x10, 0x10, getTPage(0, 0, 768, 256), 0xa0, 0xc0, 48, 488, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 }, /* cursor frame 0 */
     { 0x00, 152, 88, 0x10, 0x10, getTPage(0, 0, 768, 256), 0xb0, 0xc0, 48, 488, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 }, /* cursor frame 1 */
     { 0x00, 152, 88, 0x10, 0x10, getTPage(0, 0, 768, 256), 0xc0, 0xc0, 48, 488, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 }, /* cursor frame 2 */

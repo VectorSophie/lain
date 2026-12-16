@@ -80,7 +80,7 @@ static GpuJumpTable jtb = {
 
 static GpuJumpTable *gpu = &jtb;
 
-int (*GPU_printf)() = printf;
+int (*GPU_printf)() = (int (*)())printf;
 
 struct {
 	u_char	version;
@@ -103,7 +103,9 @@ int ResetGraph(int mode)
 	case 3:
 	case 0:
 		printf("ResetGraph:jtb=%08x,env=%08x\n", &jtb, &GEnv);
+		goto reset_env;
 	case 5:
+	reset_env:
 		memset((char *)&GEnv, 0, sizeof(GEnv));
 		ResetCallback();
 		GPU_cw((u_long)gpu & GPU_ADDR_MASK);
@@ -403,9 +405,9 @@ DISPENV *PutDispEnv(DISPENV *de)
 			limitRange(ve, vs + 2, 258);
 		}
 		g = gpu;
-		g->ctl(GP1_DISP_HRANGE | (he & 0xfff) << 12 | hs & 0xfff);
+		g->ctl(GP1_DISP_HRANGE | ((he & 0xfff) << 12) | (hs & 0xfff));
 		g = gpu;
-		g->ctl(GP1_DISP_VRANGE | (ve & 0x3ff) << 10 | vs & 0x3ff);
+		g->ctl(GP1_DISP_VRANGE | ((ve & 0x3ff) << 10) | (vs & 0x3ff));
 	}
 	memcpy((DISPENV *)&GEnv.disp, de, sizeof(DISPENV));
 	return de;
@@ -413,7 +415,7 @@ DISPENV *PutDispEnv(DISPENV *de)
 
 DISPENV *GetDispEnv(DISPENV *de)
 {
-	memcpy(de, &GEnv.disp, sizeof(DISPENV));
+	memcpy(de, (DISPENV *)&GEnv.disp, sizeof(DISPENV));
 	return de;
 }
 
@@ -539,19 +541,19 @@ static u_long get_cs(short x, short y)
 {
 	limitRange(x, 0, GEnv.w - 1);
 	limitRange(y, 0, GEnv.h - 1);
-	return GP0_DRAW_AREA_TL | (y & 0x3ff) << 10 | x & 0x3ff;
+	return GP0_DRAW_AREA_TL | ((y & 0x3ff) << 10) | (x & 0x3ff);
 }
 
 static u_long get_ce(short x, short y)
 {
 	limitRange(x, 0, GEnv.w - 1);
 	limitRange(y, 0, GEnv.h - 1);
-	return GP0_DRAW_AREA_BR | (y & 0x3ff) << 10 | x & 0x3ff;
+	return GP0_DRAW_AREA_BR | ((y & 0x3ff) << 10) | (x & 0x3ff);
 }
 
 static u_long get_ofs(short x, short y)
 {
-	return GP0_DRAW_OFFSET | (y & 0x7ff) << 11 | x & 0x7ff;
+	return GP0_DRAW_OFFSET | ((y & 0x7ff) << 11) | (x & 0x7ff);
 }
 
 static u_long get_tw(RECT *tw)
@@ -776,7 +778,7 @@ static int _addqueCopy(void (*func)(), u_long *param, int size, u_long value)
 	if (size) {
 		for (i = 0; i < size / 4; i++)
 			_que[_qin].buf[i] = param[i];
-		_que[_qin].param = _que[_qin].buf;
+		_que[_qin].param = (u_long *)_que[_qin].buf;
 	} else {
 		_que[_qin].param = param;
 	}

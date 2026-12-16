@@ -20,10 +20,10 @@ enum CubePieceKind {
     CUBE_PIECE_EXIT
 };
 
-u_long *gCubePieceTmds[2] = { gPlayPieceTmd, gExitPieceTmd };
-u_long *gCubePieceSelectedTmds[2] = { gPlayPieceSelectedTmd, gExitPieceSelectedTmd };
+static u_long *gCubePieceTmds[2] = { gPlayPieceTmd, gExitPieceTmd };
+static u_long *gCubePieceSelectedTmds[2] = { gPlayPieceSelectedTmd, gExitPieceSelectedTmd };
 
-u_char gCubePieceKinds[8] = {
+static u_char gCubePieceKinds[8] = {
     CUBE_PIECE_PLAY, CUBE_PIECE_EXIT, CUBE_PIECE_EXIT, CUBE_PIECE_PLAY,
     CUBE_PIECE_PLAY, CUBE_PIECE_EXIT, CUBE_PIECE_EXIT, CUBE_PIECE_PLAY
 };
@@ -33,7 +33,7 @@ SVECTOR gLabelBandPosition = { 0, -250, 0, 0 };
 SVECTOR gRingRestPosition = { 0, 60, -300, 0 };
 SVECTOR gRingRiseOvershoot = { 0, -40, -300, 0 };
 SVECTOR gRingDropOvershoot = { 0, 160, -300, 0 };
-SVECTOR gCubePosition = { -240, 140, -1034, 0 };
+static SVECTOR gCubePosition = { -240, 140, -1034, 0 };
 enum CubePhase {
     CUBE_ASSEMBLING,
     CUBE_ASSEMBLED
@@ -143,6 +143,7 @@ void DrawMediaPlayerCube(short selection)
         for (i = 0; i < 8; i++) {
             InitModelCoordinate(&gModels[i + 41]);
             kind = gCubePieceKinds[i];
+            /* Original: original binary bug — selectedKind is uninitialized when selection >= PLAYER_SELECT_WORD or gCaptionMoving != 0 */
             if (kind == selectedKind) {
                 SetModelTmd(gCubePieceSelectedTmds[kind], &gModels[i + 41]);
                 if (i < 2) {

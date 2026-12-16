@@ -8,9 +8,9 @@
 #include "psx_hw.h"
 #include "etc_int.h"
 
-/* not from kernel.h, whose _96_remove takes no argument: this module passes intrControl */
-extern void _96_remove(void *arg);
-extern void EnterCriticalSection(void), ExitCriticalSection(void), ReturnFromException(void);
+extern void _96_remove(void);
+extern int EnterCriticalSection(void);
+extern void ExitCriticalSection(void), ReturnFromException(void);
 extern void ChangeClearPAD(long clearOnVsync);
 
 /* the dispatcher's own stack, which HookEntryInt switches to on an interrupt */
@@ -65,7 +65,7 @@ static int timeout = 0;
 
 int ResetCallback(void)
 {
-    return (int)(*intrControl->start)();
+    return (int)(long)(*intrControl->start)();
 }
 
 void (*InterruptCallback(int irq, void (*f)()))()
@@ -80,22 +80,22 @@ void *DMACallback(int ch, void (*f)())
 
 int VSyncCallback(void (*f)())
 {
-    return (int)(*intrControl->vsync)(VSYNC_CALLBACK_SLOT, f);
+    return (int)(long)(*intrControl->vsync)(VSYNC_CALLBACK_SLOT, f);
 }
 
 int VSyncCallbacks(int ch, void (*f)())
 {
-    return (int)(*intrControl->vsync)(ch, f);
+    return (int)(long)(*intrControl->vsync)(ch, f);
 }
 
 int StopCallback(void)
 {
-    return (int)(*intrControl->stop)();
+    return (int)(long)(*intrControl->stop)();
 }
 
 int RestartCallback(void)
 {
-    return (int)(*intrControl->restart)();
+    return (int)(long)(*intrControl->restart)();
 }
 
 int CheckCallback(void)
@@ -127,12 +127,12 @@ static void *startIntr(void)
     if (setjmp(intr.buf)) {
         trapIntr();
     }
-    intr.buf[JB_SP] = (int)&intr.stack[INTR_STACK - INTR_STACK_MARGIN];
+    intr.buf[JB_SP] = (int)(long)&intr.stack[INTR_STACK - INTR_STACK_MARGIN];
     HookEntryInt(intr.buf);
     intr.started = 1;
     intrControl->vsync = startIntrVSync();
     intrControl->dma = startIntrDMA();
-    _96_remove(intrControl);
+    ((void (*)(void *))_96_remove)(intrControl);
     ExitCriticalSection();
     return &intr;
 }

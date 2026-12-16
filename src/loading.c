@@ -49,13 +49,13 @@ enum TimLoadStep {
 };
 /* Each BIN.BIN part takes a request step and an upload step; TIM_LOAD_START skips the loading frame. */
 short gTimLoadStep = TIM_LOAD_START;
-short gLoadingFrame = 0;
+static short gLoadingFrame = 0;
 static int sUnusedWord = 0; /* 4 bytes; nothing reads or writes it */
 short gTimLoadPart;
 short gTimLoadRequest;
 void *gTimLoadBuffer;
 
-GsSPRITE gP2Sprites[16] = {
+static GsSPRITE gP2Sprites[16] = {
     {
         0x00000000, 24, 32, 0x00000078, 0x00000020, 0x00000016, 0x00000000,
         0x00000000, 384, 400, 0x00000080, 0x00000080, 0x00000080, 0,
@@ -138,7 +138,7 @@ GsSPRITE gP2Sprites[16] = {
     },
 };
 
-void LoadP2Screen(void)
+static void LoadP2Screen(void)
 {
     int pieceClutY;
     int clutY;
@@ -543,10 +543,11 @@ int StepTimLoadSequence(int discardPart14)
         } else {
             FreeHeapBlock(gTimLoadBuffer);
         }
-        /* fall through */
+        goto advance_step;
     }
     case TIM_LOAD_START:
     case TIM_LOAD_DRAW_FIRST:
+    advance_step:
         gTimLoadStep++;
         break;
     case TIM_LOAD_REQUEST_START_OPENING:
@@ -635,7 +636,7 @@ void LoadAltLoadingImage(void)
     gLoadingFrame = 0;
 }
 
-GsSPRITE gLoadingSprites[2] = {
+static GsSPRITE gLoadingSprites[2] = {
     { 0x00, 148, 84, 0x18, 0x28, 0x1a, 0x00, 0x00, 640, 376, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
     { 0x00, 144, 128, 0x20, 0x28, 0x1a, 0xd8, 0x50, 640, 376, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
 };

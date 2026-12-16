@@ -60,6 +60,14 @@ host_path() {
     fi
 }
 
+# Resolve a directory to its physical absolute path with CDPATH suppressed so
+# build, tool, header, and kit-library paths survive per-unit and link cwd changes.
+resolve_physical_dir() (
+    [ -n "${1:-}" ] || exit 1
+    case "$1" in -*) set -- "./$1" ;; esac
+    CDPATH= cd -P "$1" && pwd -P
+)
+
 file_sha256() {
     if command -v sha256sum >/dev/null 2>&1; then
         sha256sum "$1" | awk '{print tolower($1)}'
@@ -138,7 +146,11 @@ done
 
 ROOT="$(pwd)"
 [ -n "$BUILD_DIR" ] || BUILD_DIR="$ROOT/build-verify"
+case "$BUILD_DIR" in -*) BUILD_DIR="./$BUILD_DIR" ;; esac
 mkdir -p "$BUILD_DIR/tmp" "$BUILD_DIR/gen" "$BUILD_DIR/work" "$BUILD_DIR/out" "$BUILD_DIR/libobjs"
+# Tools run from work or link subdirectories; every derived path stays rooted
+# at the caller's selected build directory across those changes of directory.
+BUILD_DIR="$(resolve_physical_dir "$BUILD_DIR")"
 export TMPDIR="$(host_path "$BUILD_DIR/tmp")"
 
 if [ "$NEEDS_DOS" = "1" ] && [ -z "${DOS_RUNNER:-}" ]; then
@@ -153,6 +165,7 @@ find_tool() {
     _wrong=""
     for _dir in "$@"; do
         [ -n "$_dir" ] && [ -d "$_dir" ] || continue
+        _dir=$(resolve_physical_dir "$_dir" 2>/dev/null) || continue
         find "$_dir" -type f -iname "$_fname" 2>/dev/null > "$_listf" || true
         while IFS= read -r _cand; do
             [ -n "$_cand" ] || continue
@@ -198,8 +211,14 @@ eval "PRIMARY_KIT=\${PSYQ_4_3:-}"
 SDK_INC=""
 for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
     [ -n "$_root" ] && [ -d "$_root" ] || continue
+    _root=$(resolve_physical_dir "$_root" 2>/dev/null) || continue
     for _sub in "PSX/INCLUDE" "psx/include" "INCLUDE" "include"; do
-        if [ -d "$_root/$_sub" ]; then SDK_INC="$_root/$_sub"; break 2; fi
+        if [ -d "$_root/$_sub" ]; then
+            if _cand_inc=$(resolve_physical_dir "$_root/$_sub" 2>/dev/null); then
+                SDK_INC="$_cand_inc"
+                break 2
+            fi
+        fi
     done
 done
 [ -n "$SDK_INC" ] || { echo "error: PSX/INCLUDE not found under $PRIMARY_KIT_VAR" >&2; exit 1; }
@@ -228,8 +247,14 @@ echo "Verified tools and SDK headers."
 SDK_LIB=""
 for _root in "$PRIMARY_KIT" ${PSYQ_ROOTS:-}; do
     [ -n "$_root" ] && [ -d "$_root" ] || continue
+    _root=$(resolve_physical_dir "$_root" 2>/dev/null) || continue
     for _sub in "PSX/LIB" "psx/lib" "LIB" "lib"; do
-        if [ -d "$_root/$_sub" ]; then SDK_LIB="$_root/$_sub"; break 2; fi
+        if [ -d "$_root/$_sub" ]; then
+            if _cand_lib=$(resolve_physical_dir "$_root/$_sub" 2>/dev/null); then
+                SDK_LIB="$_cand_lib"
+                break 2
+            fi
+        fi
     done
 done
 [ -n "$SDK_LIB" ] || { echo "error: PSX/LIB not found under $PRIMARY_KIT_VAR" >&2; exit 1; }
@@ -430,10 +455,10 @@ pack_lib_fast() {
     done < "$_spec"
 }
 
-# Convert PSYLINK CPE to PS-X EXE (1-pass pure POSIX awk)
+# Convert PSYLINK CPE to PS-X EXE or headerless raw overlay (1-pass pure POSIX awk)
 cpe_to_exe_fast() {
-    _cpe="$1" _exe="$2" _marker="$3"
-    LC_ALL=C od -An -tx1 -v "$_cpe" | LC_ALL=C awk -v marker="$_marker" '
+    _cpe="$1" _exe="$2" _marker="$3" _fmt="${4:-psx-exe}"
+    LC_ALL=C od -An -tx1 -v "$_cpe" | LC_ALL=C awk -v marker="$_marker" -v fmt="$_fmt" '
     BEGIN {
         hex = "0123456789ABCDEF"
         for (i=0; i<16; i++) h[substr(hex, i+1, 1)] = i
@@ -472,13 +497,17 @@ cpe_to_exe_fast() {
             else if (t == 8) p += 1
             else exit 1
         }
-        sz = int((high - low + 2047) / 2048) * 2048
-        for (i=0; i<2048; i++) hdr[i] = 0
-        m = "PS-X EXE"
-        for (i=1; i<=length(m); i++) hdr[i-1] = index(ascii, substr(m,i,1)) + 31
-        put32(hdr, 16, pc); put32(hdr, 24, low); put32(hdr, 28, sz); put32(hdr, 48, 2149580784)
-        for (i=1; i<=length(marker); i++) hdr[76 + i - 1] = index(ascii, substr(marker,i,1)) + 31
-        for (i=0; i<2048; i++) printf "%c", hdr[i]
+        if (fmt == "raw") {
+            sz = (high > low) ? (high - low) : 0
+        } else {
+            sz = int((high - low + 2047) / 2048) * 2048
+            for (i=0; i<2048; i++) hdr[i] = 0
+            m = "PS-X EXE"
+            for (i=1; i<=length(m); i++) hdr[i-1] = index(ascii, substr(m,i,1)) + 31
+            put32(hdr, 16, pc); put32(hdr, 24, low); put32(hdr, 28, sz); put32(hdr, 48, 2149580784)
+            for (i=1; i<=length(marker); i++) hdr[76 + i - 1] = index(ascii, substr(marker,i,1)) + 31
+            for (i=0; i<2048; i++) printf "%c", hdr[i]
+        }
         for (i=1; i<=nl; i++) {
             off = la[i] - low; src = lf[i]; len = ll[i]
             for (k=0; k<len; k++) img[off + k] = b[src + k]
@@ -557,14 +586,20 @@ emit_asset_inc() {
 }
 
 materialize_assets() {
-    _prog="$1" _exe="$2"
+    _prog="$1" _exe="$2" _fmt="${3:-psx-exe}" _load="${4:-}"
     [ -f "$CONFIG_DIR/assets.tsv" ] || return 0
-    _taddr=$(read_u32_le "$_exe" 24)
+    if [ "$_fmt" = "raw" ]; then
+        _hdr=0
+        _taddr=$(hex_to_dec "$_load")
+    else
+        _hdr=2048
+        _taddr=$(read_u32_le "$_exe" 24)
+    fi
     awk -F '\t' -v p="$_prog" '!/^#/ && $1!="include" && NF>=10 && $4==p { print $1 "\t" $5 "\t" $6 "\t" $8 "\t" $10 }' "$CONFIG_DIR/assets.tsv" > "$BUILD_DIR/tmp/assets.list"
     while IFS="$(printf '\t')" read -r _inc _addr _sz _asha _layout; do
         [ -n "$_inc" ] || continue
         _dec=$(hex_to_dec "$_addr")
-        _off=$((2048 + _dec - _taddr))
+        _off=$((_hdr + _dec - _taddr))
         mkdir -p "$BUILD_DIR/gen/$(dirname "$_inc")"
         _raw="$BUILD_DIR/tmp/asset.bin"
         extract_slice "$_exe" "$_off" "$_sz" "$_raw"
@@ -576,8 +611,14 @@ materialize_assets() {
 
 # Build stated object(s) from stated.tsv and patch them into a kit LIB v1 archive.
 build_stated_obj() {
-    _prog="$1" _lib="$2" _mod="$3" _exe="$4" _as="$5" _asos="$6" _out="$7"
-    _taddr=$(read_u32_le "$_exe" 24)
+    _prog="$1" _lib="$2" _mod="$3" _exe="$4" _as="$5" _asos="$6" _out="$7" _fmt="${8:-psx-exe}" _load="${9:-}"
+    if [ "$_fmt" = "raw" ]; then
+        _hdr=0
+        _taddr=$(hex_to_dec "$_load")
+    else
+        _hdr=2048
+        _taddr=$(read_u32_le "$_exe" 24)
+    fi
     _sfile="$BUILD_DIR/work/stated_${_lib}_${_mod}.s"
     : > "$_sfile"
     awk -F '\t' -v p="$_prog" -v l="$_lib" -v m="$_mod" \
@@ -588,7 +629,7 @@ build_stated_obj() {
         printf '\t.section %s\r\n' "$_sec" >> "$_sfile"
         if [ "$_ssha" != "-" ] && [ -n "$_ssha" ]; then
             _dec=$(hex_to_dec "$_addr")
-            _off=$((2048 + _dec - _taddr))
+            _off=$((_hdr + _dec - _taddr))
             _raw="$BUILD_DIR/tmp/stated.bin"
             extract_slice "$_exe" "$_off" "$_sz" "$_raw"
             _got=$(file_sha256 "$_raw")
@@ -1085,7 +1126,7 @@ build_program() {
         _exe_in=$(find_orig_exe "$_evar" "$_exename" "$_eself" "$_wantsha")
     fi
     if [ "$_use_assets" = "1" ]; then
-        materialize_assets "$_prog" "$_exe_in"
+        materialize_assets "$_prog" "$_exe_in" "${_fmt:-psx-exe}" "${_load:-}"
     fi
 
     _hinc="$(host_path "$ROOT/$_hdrsin")"
@@ -1196,7 +1237,7 @@ build_program() {
                 while IFS= read -r _smod; do
                     [ -n "$_smod" ] || continue
                     _sobj="$_ldir/stated_${_lname}_${_smod}.obj"
-                    build_stated_obj "$_prog" "$_lname" "$_smod" "$_exe_in" "$R_AS" "$R_ASOS" "$_sobj"
+                    build_stated_obj "$_prog" "$_lname" "$_smod" "$_exe_in" "$R_AS" "$R_ASOS" "$_sobj" "${_fmt:-psx-exe}" "${_load:-}"
                     printf '%s\t%s\t%s\n' "$_smod" "$_sobj" "${_sobj}.meta" >> "$_pmap"
                     _stated_mods=$((_stated_mods + 1))
                 done < "$_ldir/smods_${_lname}.list"

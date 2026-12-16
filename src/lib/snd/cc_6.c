@@ -77,14 +77,17 @@ void _SsContDataEntry(short sep_no, short seq_no, unsigned char value)
 
     if (score->nrpn_count == 2) {
         if (score->nrpn_msb == 0x10) {
+            /* Original: original Sony LIBSND:CC_6 bug — NRPN passes uninitialized VagAtr vag_atr by value to ccentry */
             SsFCALL.ccentry[score->nrpn_lsb](
                 (signed char)score->vab_id,
                 score->programs[channel],
                 0,
+                /* Original: original Sony LIBSND:CC_6 bug — NRPN passes uninitialized VagAtr vag_atr by value to ccentry */
                 vag_atr,
                 score->nrpn_lsb,
                 value);
         } else {
+            /* Original: original Sony LIBSND:CC_6 bug — NRPN passes uninitialized VagAtr vag_atr by value to ccentry */
             SsFCALL.ccentry[score->nrpn_lsb](
                 (signed char)score->vab_id,
                 score->programs[channel],

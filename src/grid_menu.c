@@ -44,7 +44,7 @@ enum JumpToSprite {
     JUMP_TO_SPRITE_BAR = 5
 };
 
-GsSPRITE gJumpToSprites[8] = {
+static GsSPRITE gJumpToSprites[8] = {
     { 0, 229, 100, 24, 32, 29, 48, 24, 0, 486, 128, 128, 128, 0, 0, 4096, 4096, 0 },
     { 0, 253, 100, 24, 32, 29, 48, 24, 0, 486, 128, 128, 128, 0, 0, 4096, 4096, 0 },
     { 0, 242, 75, 24, 16, 29, 96, 64, 0, 486, 128, 128, 128, 0, 0, 4096, 4096, 0 },
@@ -151,13 +151,13 @@ static inline void CopyCellScreenPos(int x, int y)
     }
 }
 
-short gColumnLeftNoTurn[8] = { -1, -1, -1, 0, 3, -1, -1, 4 };
-short gColumnRightNoTurn[8] = { 3, -1, -1, 4, 7, -1, -1, -1 };
+static short gColumnLeftNoTurn[8] = { -1, -1, -1, 0, 3, -1, -1, 4 };
+static short gColumnRightNoTurn[8] = { 3, -1, -1, 4, 7, -1, -1, -1 };
 short gColumnOrder[8] = { 0, -2, -1, 1, 2, 4, 5, 3 };
 short gColumnRightOf[8] = { 3, 2, 0, 4, 7, 6, 1, 5 };
 short gColumnLeftOf[8] = { 2, 6, 1, 0, 3, 7, 5, 4 };
 
-DVECTOR gJumpToSpritePositions[7] = {
+static DVECTOR gJumpToSpritePositions[7] = {
     { 229, 100 },
     { 253, 100 },
     { 242, 75 },
@@ -263,10 +263,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnRightNoTurn[relativeColumn];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_RIGHT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -282,7 +282,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -301,10 +301,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnLeftNoTurn[relativeColumn];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_LEFT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -320,7 +320,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -339,10 +339,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnRightNoTurn[gColumnRightNoTurn[relativeColumn]];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_RIGHT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -358,7 +358,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -377,10 +377,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnLeftNoTurn[gColumnLeftNoTurn[relativeColumn]];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_LEFT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -396,7 +396,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -415,10 +415,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnRightNoTurn[gColumnRightNoTurn[gColumnRightNoTurn[relativeColumn]]];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_RIGHT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -434,7 +434,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -453,10 +453,10 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
 
     candidate = gColumnLeftNoTurn[gColumnLeftNoTurn[gColumnLeftNoTurn[relativeColumn]]];
     if (candidate >= 0 && columnMode != CURSOR_SNAP_NO_LEFT) {
-        short ySnapshot;
+        short savedY;
         x = (candidate + gGridHeading) % 8;
-        ySnapshot = gNextCursorRow;
-        y = ySnapshot;
+        savedY = gNextCursorRow;
+        y = savedY;
         {
             int level = y / 3;
             int cell = x + (y - level * 3) * 8;
@@ -472,7 +472,7 @@ int SnapNextCursorToNode(int columnMode, int rowMode)
             cell = x + (y % 3) * 8;
             if (gGridCells[level][cell].nodeIndex >= 0) {
                 gNextCursorColumn = x;
-                gNextCursorRow = ySnapshot + 1;
+                gNextCursorRow = savedY + 1;
                 return 1;
             }
         }
@@ -729,6 +729,7 @@ retry:
         case PAD_EVENT_DOWN_LEFT - 1: dx = 1;  dy = -1; break;
         case PAD_EVENT_DOWN_RIGHT - 1: dx = -1; dy = -1; break;
         }
+        /* Original: outer switch restricts gPadEvent to the 8 directions covered above; initializing dx/dy or adding a default return changes bytes */
         if (!MoveGridCursor(dx, dy)) {
             return;
         }
@@ -1214,12 +1215,12 @@ int RunGridMenu(void)
                 gCellFlying = 0;
                 FadeOutMusic();
                 if (IsCursorNodeMedia() != 0) {
-                    UploadTextToVram(gNodes[gGridCells[level][cell].nodeIndex].name, 320, 120, TEXT_UPLOAD_SMALL, 1);
+                    UploadTextToVram((u_char *)gNodes[gGridCells[level][cell].nodeIndex].name, 320, 120, TEXT_UPLOAD_SMALL, 1);
                     for (lineIndex = 0; lineIndex < 3; lineIndex++) {
                         if (gNodes[gGridCells[level][cell].nodeIndex].words[lineIndex] >= 0) {
-                            UploadTextToVram(gWords[gNodes[gGridCells[level][cell].nodeIndex].words[lineIndex]], 320, lineIndex * 16 + 72, TEXT_UPLOAD_SMALL, 1);
+                            UploadTextToVram((u_char *)gWords[gNodes[gGridCells[level][cell].nodeIndex].words[lineIndex]], 320, lineIndex * 16 + 72, TEXT_UPLOAD_SMALL, 1);
                         } else {
-                            UploadTextToVram("", 320, lineIndex * 16 + 72, TEXT_UPLOAD_SMALL, 1);
+                            UploadTextToVram((u_char *)"", 320, lineIndex * 16 + 72, TEXT_UPLOAD_SMALL, 1);
                         }
                     }
                     FreeIdleClips();

@@ -288,6 +288,7 @@ void StepRing(void)
             break;
         }
         case RING_RIPPLE_SCATTER: {
+            /* Original: original binary bug — phase is only assigned in the for-loop increment, so iteration 0 reads an uninitialized register */
             int sample = (u_char)gSineTable[(phase + gRingRipplePhase) & 0x7ff] >> 4;
             firstVertex.vx = gRingPoints[i].vx + sample;
             pairedVertex.vx = gRingPoints[i + object.vern / 2].vx + sample;
@@ -772,7 +773,7 @@ void InitHorizonAndStreaks(void)
     gPathStreaksReady = 0;
 }
 
-void InitPathStreaks(void)
+static void InitPathStreaks(void)
 {
     unsigned int i;
 

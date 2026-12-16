@@ -14,7 +14,7 @@ GsOT *GsSortOt(GsOT *src, GsOT *dest)
     while (!isendprim(cursor)) {
         splice = previous;
         previous = cursor;
-        cursor = (GsOT_TAG *)cursor->p;
+        cursor = (GsOT_TAG *)(u_long)cursor->p;
     }
     splice->p = bucket[index].p;
     bucket[index].p = (u_long)src->tag;

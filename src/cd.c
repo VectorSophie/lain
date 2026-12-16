@@ -29,14 +29,14 @@ enum CdReadState {
     CD_READ_READING
 };
 /* Shared with HandleCdSync (CdSyncCallback) and HandleCdReady (CdReadyCallback). */
-volatile int gCdReadState = CD_READ_IDLE;
-volatile int gCdDiskErrorCount = 0; /* incremented by HandleCdSync */
-volatile int gCdUnreadWord = 0; /* 4 bytes; zeroed by HandleCdSync when CdlReadN is acknowledged, nothing reads it */
-volatile int gCdReadyCount = 0; /* incremented by HandleCdReady, zeroed by HandleCdSync */
-volatile int gCdPendingCount = 0; /* decremented by HandleCdSync */
-int gCdSeekSector = 0;
-int gCdLastSector = 0;
-int gCdCurrentRequest = 0;
+static volatile int gCdReadState = CD_READ_IDLE;
+static volatile int gCdDiskErrorCount = 0; /* incremented by HandleCdSync */
+static volatile int gCdUnreadWord = 0; /* 4 bytes; zeroed by HandleCdSync when CdlReadN is acknowledged, nothing reads it */
+static volatile int gCdReadyCount = 0; /* incremented by HandleCdReady, zeroed by HandleCdSync */
+static volatile int gCdPendingCount = 0; /* decremented by HandleCdSync */
+static int gCdSeekSector = 0;
+static int gCdLastSector = 0;
+static int gCdCurrentRequest = 0;
 void *gCdReadDest;
 volatile int gCdReadRemaining; /* decremented by HandleCdReady, read by HandleCdSync */
 
@@ -60,7 +60,7 @@ static __inline__ int SearchFileSector(char *name, int *size)
 }
 
 /* LIBCD calls both callbacks with the interrupt byte zero-extended in the argument word. */
-void HandleCdSync(int status, u_char *result)
+static void HandleCdSync(int status, u_char *result)
 {
     u_char modeArg[2];
     int i;
@@ -108,6 +108,7 @@ void HandleCdSync(int status, u_char *result)
                             }
                         }
                     }
+                    /* Original: gCdPendingCount != 0 guarantees a matching request sets nextRequest; initializing it adds 4 bytes */
                     gCdCurrentRequest = nextRequest;
                     gCdLastSector = 0;
                     gCdSeekSector = sCdRequests[gCdCurrentRequest].sector;

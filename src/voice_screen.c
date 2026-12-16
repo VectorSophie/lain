@@ -23,8 +23,8 @@
 #include "pad.h"
 #include "speech.h"
 
-u_char gSpeechTileSequence[7] = { 0, 0, 2, 2, 1, 1, 0 };
-u_char gHasEndRollSpheres = 0;
+static u_char gSpeechTileSequence[7] = { 0, 0, 2, 2, 1, 1, 0 };
+static u_char gHasEndRollSpheres = 0;
 int gSpeechAdpcmSize;
 u_char gSpeechClipCount;
 enum VoiceScreenState {
@@ -249,7 +249,7 @@ void RunVoiceScreen(void)
     LoadAltLoadingImage();
 }
 
-u_char gTrackTileSequence[12] = { 0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 0, 0 };
+static u_char gTrackTileSequence[12] = { 0, 0, 0, 2, 2, 1, 1, 0, 0, 0, 0, 0 };
 short gStateFrame;
 short gTileStep;
 short gTrackPeakLevel;
@@ -340,12 +340,12 @@ int StepVoiceScreen(void)
         break;
     case VOICE_PLAY_TRACK:
         if (gStateFrame == 0) {
-            RECT *rect = &gVramRect;
+            RECT *vramRect = &gVramRect;
             gVramRect.x = 576;
             gVramRect.y = 256;
             gVramRect.w = 20;
             gVramRect.h = 8;
-            MoveImage(rect, 443, 412);
+            MoveImage(vramRect, 443, 412);
             {
                 int index = gTrackTileSequence[0];
                 int dx = tileX[index];
@@ -353,7 +353,7 @@ int StepVoiceScreen(void)
                 gVramRect.x = 576 + dx;
                 gVramRect.w = tileSize[index][0];
                 gVramRect.h = tileSize[index][1];
-                MoveImage(rect, 288 + tileDest[index][0], 256 | tileDest[index][1]);
+                MoveImage(vramRect, 288 + tileDest[index][0], 256 | tileDest[index][1]);
             }
             DrawSync(0);
             gEndRollState = END_ROLL_PENDING;
@@ -369,12 +369,12 @@ int StepVoiceScreen(void)
             gTrackPeakLevel = GetCdPeakLevel();
         }
         if ((short)IsTrackDone() == 0) {
-            RECT *rect = &gVramRect;
+            RECT *vramRect = &gVramRect;
             gVramRect.x = 576;
             gVramRect.y = 264;
             gVramRect.w = 22;
             gVramRect.h = 16;
-            MoveImage(rect, 442, 411);
+            MoveImage(vramRect, 442, 411);
             DrawSync(0);
             if (gTrackPeakLevel > 0) {
                 u_char *cell;
@@ -403,7 +403,7 @@ int StepVoiceScreen(void)
                     gVramRect.y = 256;
                     gVramRect.w = tileSize[index][0];
                     gVramRect.h = tileSize[index][1];
-                    MoveImage(rect, 288 + tileDest[index][0], 256 | tileDest[index][1]);
+                    MoveImage(vramRect, 288 + tileDest[index][0], 256 | tileDest[index][1]);
                 }
                 DrawSync(0);
                 gTrackPeakLevel = GetCdPeakLevel();

@@ -18,7 +18,7 @@
 #include "system_menu.h"
 
 
-SpriteDesc gUpgradeSprites[21] = {
+static SpriteDesc gUpgradeSprites[21] = {
     { 54, 44, 96, 80, 5, 0, 112, 400, 193 },
     { 228, 173, 32, 16, 5, 152, 0, 320, 193 },
     { 228, 197, 72, 16, 5, 184, 0, 336, 193 },
@@ -260,6 +260,7 @@ int RunUpgradeScreen(void)
                 default: GsSortFastSprite(&sprites[i], &gSubOt[gActiveBuffer], 2); break;
                 }
             }
+            /* Original: UPGRADE_PHASE_OPEN sets progress = 0 before advancing here; initializing at declaration adds bytes */
             if (progress < 20) {
                 sprites[frame + 13].x = progress * 8 + 143;
                 sprites[frame + 13].y = 196;
@@ -270,6 +271,7 @@ int RunUpgradeScreen(void)
                 sprites[i + 13].y = 196;
                 GsSortFastSprite(&sprites[i + 13], &gSubOt[gActiveBuffer], 0);
             }
+            /* Original: UPGRADE_PHASE_OPEN sets cycle = 0 before advancing here; initializing at declaration adds bytes */
             if (cycle == 0) {
                 if (progress == 20) {
                     frame = 0;

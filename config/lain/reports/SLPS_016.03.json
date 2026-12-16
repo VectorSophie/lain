@@ -124,12 +124,12 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DecompressClipMask",
+          "name": "src/clip.c::DecompressClipMask",
           "size": 228
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "ApplyClipMask",
+          "name": "src/clip.c::ApplyClipMask",
           "size": 296
         },
         {
@@ -190,7 +190,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "HandleCdSync",
+          "name": "src/cd.c::HandleCdSync",
           "size": 732
         },
         {
@@ -624,7 +624,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "PrepareCaptionSprites",
+          "name": "src/text.c::PrepareCaptionSprites",
           "size": 408
         },
         {
@@ -634,7 +634,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "SetCellCaption",
+          "name": "src/text.c::SetCellCaption",
           "size": 620
         },
         {
@@ -644,17 +644,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawCaption",
+          "name": "src/text.c::DrawCaption",
           "size": 1960
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawCaptionLeaving",
+          "name": "src/text.c::DrawCaptionLeaving",
           "size": 3432
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawCaptionArriving",
+          "name": "src/text.c::DrawCaptionArriving",
           "size": 4004
         },
         {
@@ -725,17 +725,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "PollIdleClipReads",
+          "name": "src/lapks_player.c::PollIdleClipReads",
           "size": 172
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "LoadRandomIdleClip",
+          "name": "src/lapks_player.c::LoadRandomIdleClip",
           "size": 388
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "PlayIdleClip",
+          "name": "src/lapks_player.c::PlayIdleClip",
           "size": 364
         },
         {
@@ -1108,7 +1108,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawSystemMenu",
+          "name": "src/system_menu.c::DrawSystemMenu",
           "size": 928
         },
         {
@@ -1621,7 +1621,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "InitPathStreaks",
+          "name": "src/grid_effects.c::InitPathStreaks",
           "size": 188
         },
         {
@@ -1789,7 +1789,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "ScrollStripQuads",
+          "name": "src/kana_entry.c::ScrollStripQuads",
           "size": 612
         },
         {
@@ -1804,22 +1804,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawKanaChart",
+          "name": "src/kana_entry.c::DrawKanaChart",
           "size": 616
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawKanaText",
+          "name": "src/kana_entry.c::DrawKanaText",
           "size": 488
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "IncrementKanaRow",
+          "name": "src/kana_entry.c::IncrementKanaRow",
           "size": 164
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "ApplySelectedKana",
+          "name": "src/kana_entry.c::ApplySelectedKana",
           "size": 820
         },
         {
@@ -1875,12 +1875,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "LimitSpeechAmplitude",
+          "name": "src/speech.c::LimitSpeechAmplitude",
           "size": 220
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "LoadSpeechClip",
+          "name": "src/speech.c::LoadSpeechClip",
           "size": 820
         },
         {
@@ -2002,17 +2002,17 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawLineTrail",
+          "name": "src/line_effect.c::DrawLineTrail",
           "size": 652
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "SeedTrailCurve",
+          "name": "src/line_effect.c::SeedTrailCurve",
           "size": 320
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "AdvanceTrailPoint",
+          "name": "src/line_effect.c::AdvanceTrailPoint",
           "size": 336
         },
         {
@@ -2247,7 +2247,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "UploadAboutWindow",
+          "name": "src/about.c::UploadAboutWindow",
           "size": 836
         },
         {
@@ -2414,7 +2414,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "AppendWideNumber",
+          "name": "src/memcard.c::AppendWideNumber",
           "size": 452
         },
         {
@@ -2460,7 +2460,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "DrawDiscChangeScreen",
+          "name": "src/disc_change.c::DrawDiscChangeScreen",
           "size": 724
         },
         {
@@ -2573,7 +2573,7 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "LoadP2Screen",
+          "name": "src/loading.c::LoadP2Screen",
           "size": 348
         },
         {

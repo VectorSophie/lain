@@ -20,13 +20,13 @@
 
 SceneWaitFrames gWaitFrames;
 
-SVECTOR gSphereCollapseOrigin = { 0, 0, 0, 0 };
-short gGateCenterX = 0;
-short gGateCenterY = 0;
-short gGateCenterZ = 100;
+static SVECTOR gSphereCollapseOrigin = { 0, 0, 0, 0 };
+static short gGateCenterX = 0;
+static short gGateCenterY = 0;
+static short gGateCenterZ = 100;
 short gUnusedGateShort = 0; /* 2 bytes; nothing reads it */
 int gUnusedGateWord = 0; /* 4 bytes; nothing reads it */
-short gGateFlightStartZ = -300;
+static short gGateFlightStartZ = -300;
 u_char gGateTimRotated;
 u_char gGateFlightReady;
 
@@ -297,7 +297,7 @@ void InitGateScene(void)
     }
 }
 
-int gGateAlignYaws[4] = { 0, 12, 8, 4 };
+static int gGateAlignYaws[4] = { 0, 12, 8, 4 };
 double gGateFlightStep;
 
 void UpdateGateScene(void)

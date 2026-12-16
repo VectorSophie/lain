@@ -39,8 +39,8 @@
 #include <libmcrd.h>
 #include "card.h"
 
-short gMemCardAcceptPending = 0;
-SpriteQuad *gMenuQuads = 0;
+static short gMemCardAcceptPending = 0;
+static SpriteQuad *gMenuQuads = 0;
 short gMenuFrame;
 enum MenuItemId {
     MENU_ITEM_NONE = -1,
@@ -306,15 +306,15 @@ void InitMenuQuads(void)
     gMenuQuads[9].h = 0x18;
 }
 
-u_char gSiteLabel[] = "Site";
-u_char gSaveLabel[] = "Save";
-u_char gExitLabel[] = "Exit";
-u_char gLoadLabel[] = "Load";
-u_char gAboutLabel[] = "About";
-u_char gChangeLabel[] = "Change";
-u_char gYesLabel[] = "Yes";
-u_char gNoLabel[] = "No";
-u_char gDeniedLabel[] = "denied";
+static u_char gSiteLabel[] = "Site";
+static u_char gSaveLabel[] = "Save";
+static u_char gExitLabel[] = "Exit";
+static u_char gLoadLabel[] = "Load";
+static u_char gAboutLabel[] = "About";
+static u_char gChangeLabel[] = "Change";
+static u_char gYesLabel[] = "Yes";
+static u_char gNoLabel[] = "No";
+static u_char gDeniedLabel[] = "denied";
 
 void RenderMenuText(void)
 {
@@ -380,7 +380,7 @@ enum MenuState {
 };
 short gMenuState;
 
-void DrawSystemMenu(void)
+static void DrawSystemMenu(void)
 {
     int i;
     int overflow;
@@ -415,8 +415,8 @@ void DrawSystemMenu(void)
     SortRotatedSpriteQuad(&gMenuQuads[6], &gSubOt[gActiveBuffer], 5);
 }
 
-short gFlipToLabelFrame = 0;
-short gFlipToTilesFrame = 0;
+static short gFlipToLabelFrame = 0;
+static short gFlipToTilesFrame = 0;
 
 int FlipItemToLabel(int item)
 {
@@ -649,6 +649,7 @@ int StepSystemMenuOpen(void)
                             }
                             slot = i + 23;
                             gMenuQuads[slot].clut = 0x7840;
+                            /* Original: outer switch restricts i to 8/19/24/36/47 so inner switch sets u and row; initializing them or using default changes bytes */
                             gMenuQuads[slot].tpage = GetTPage(0, 0, 704, 512 - row * 24);
                             gMenuQuads[slot].u = u;
                             gMenuQuads[slot].v = -(row * 24);
@@ -782,9 +783,10 @@ int UpdateSystemMenu(void)
                     gMenuCounter = 60;
                     break;
                 }
-                /* fall through */
+                goto menu_confirm_open;
             case MENU_ITEM_LOAD:
             case MENU_ITEM_SAVE:
+            menu_confirm_open:
                 gMenuAnimating = 1;
                 gMenuState = MENU_CONFIRM_OPEN;
                 gConfirmYes = 0;

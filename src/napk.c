@@ -5,7 +5,7 @@
 #include "heap.h"
 #include "napk.h"
 
-char *gNapkTag = "napk";
+static char *gNapkTag = "napk";
 int gUnusedNapkWord1 = -1; /* 4 bytes; nothing reads or writes it */
 int gUnusedNapkWord2 = -1; /* 4 bytes; nothing reads or writes it */
 

@@ -37,7 +37,7 @@ int gGridBusy;
 int gGridLevel;
 /* Maps Node kind (flags bits 20..23) to gCellTmds/gCellTims index (+8 when opened):
  * 0:Env/Lda 2:Tda 3:Cou 4:Dc 5:Dia 6:Eda/Ekm/Ere/TaK 7:SSkn 8:GaTE 9:P2-; no node has kind 1, 10 or 11. */
-short gNodeKindModelTypes[12] = { 0, 1, 2, 3, 6, 7, 5, 4, 5, 5, 5, 0 };
+static short gNodeKindModelTypes[12] = { 0, 1, 2, 3, 6, 7, 5, 4, 5, 5, 5, 0 };
 
 /* Nonzero gEndRollCount allows nodes up to threshold gEndRollCount + 1 to appear on the grid. */
 int IsNodeVisible(int id)

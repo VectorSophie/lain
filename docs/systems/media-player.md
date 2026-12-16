@@ -134,7 +134,7 @@ A node has up to three images, parts of the current disc's site file (`SITEA.BIN
 moves it three units up and left to drop its border; `sTrackImageSizes` keeps each one's shown size. The first is
 shown at once. `UpdateTrackImage` steps `gImageChangeStep` (`enum ImageChangeStep`): `IMAGE_CHANGE_SQUASH` (0) squashes the sprite's
 height to nothing in steps of a quarter, `IMAGE_CHANGE_SWITCH` (1) switches image, and `IMAGE_CHANGE_GROW` (2) grows
-it back — at progress 6 to the second image and at 12 to the third, or with only two images at 9 to the second. A
+it back, switching at progress 6 to the second image and at 12 to the third, or with only two images at 9 to the second. A
 missing image stops the changes.
 
 ### The level meter

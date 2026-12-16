@@ -34,7 +34,7 @@ static unsigned long sRunLevels[32768];
 static unsigned long sColumnPixels[2880];
 static unsigned char sMaskBuffer[28800];
 
-void DecompressClipMask(void)
+static void DecompressClipMask(void)
 {
     unsigned char *chunk;
     unsigned char *src;
@@ -96,7 +96,7 @@ static unsigned int sMaskOrBits[16] = {
     0, 0x80000000, 0x80000000, 0,
 };
 
-void ApplyClipMask(unsigned int *pixels, int x, int width, int height)
+static void ApplyClipMask(unsigned int *pixels, int x, int width, int height)
 {
     unsigned char *row = sMaskBuffer + x / 4;
     int stride = width / 4;
@@ -141,7 +141,7 @@ void ApplyClipMask(unsigned int *pixels, int x, int width, int height)
 }
 
 unsigned char gUnusedBytes[4] = { 0, 0, 0, 0 }; /* 4 bytes; nothing reads or writes them */
-int gClipFrameIndex = 0;
+static int gClipFrameIndex = 0;
 int gClipFrameCount;
 
 /* Incremented by CountVSync from the VSyncCallback handler; src/media_player.c reads it as a plain int. */
@@ -151,7 +151,7 @@ int gClipVramX;
 int gClipVramY;
 int gClipFramesDecoded;
 int gClipDecodeVSyncs;
-short gClipPeakRunLevelCount[2] = { 0, 0 };
+static short gClipPeakRunLevelCount[2] = { 0, 0 };
 short gClipRunLevelCount;
 short gClipUnpackVSyncs;
 short gClipMaskVSyncs;
@@ -252,7 +252,7 @@ int DecodeClipFrame(struct ClipFrameInfo *info)
     return ClearImage(&work.rect, 255, 255, 255);
 }
 
-unsigned short gRunLevelCodes[256] = {
+static unsigned short gRunLevelCodes[256] = {
     0x0001, 0x0002, 0x0401, 0x0003, 0x0004, 0x0801, 0x0005, 0x0006,
     0x0c01, 0x0402, 0x0007, 0x0008, 0x1001, 0x0009, 0x1401, 0x000a,
     0x000b, 0x0403, 0x1801, 0x000c, 0x000d, 0x1c01, 0x000e, 0x000f,

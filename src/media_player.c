@@ -1,4 +1,4 @@
-/* Media node player: streams MOVIE/*.STR video (including EndRoll) and plays XA audio tracks 0..517
+/* Media node player: streams STR video under MOVIE/ (including EndRoll) and plays XA audio tracks 0..517
  * with the word ring, track images, and Play/Exit controls; hands tracks >= 518 and 733 to voice_screen. */
 #include <sys/types.h>
 #include <libgte.h>
@@ -37,16 +37,16 @@ enum MovieState {
     MOVIE_STILL,
     MOVIE_PLAYING
 };
-short gMovieState = MOVIE_DECODE_STILL;
-short gMovieStartBlocked = 0; /* cleared in PlayMediaTrack and tested for 0 before starting a movie; never set nonzero */
-short gPlayerSelection = PLAYER_SELECT_PLAY;
-short gPlayerExit = 0;
+static short gMovieState = MOVIE_DECODE_STILL;
+static short gMovieStartBlocked = 0; /* cleared in PlayMediaTrack and tested for 0 before starting a movie; never set nonzero */
+static short gPlayerSelection = PLAYER_SELECT_PLAY;
+static short gPlayerExit = 0;
 int gTrackIndex = 0;
 unsigned char gTrackXaFile = 0;
 short gXaReading = 0;
-unsigned char gPlayerInitialized = 0;
-short gMovieWidth = 320;
-short gMovieHeight = 240;
+static unsigned char gPlayerInitialized = 0;
+static short gMovieWidth = 320;
+static short gMovieHeight = 240;
 short gUnusedMediaShort1 = 0; /* 2 bytes; nothing reads it */
 short gUnusedMediaShort2 = 0; /* 2 bytes; nothing reads it */
 enum ImageChangeStep {
@@ -54,24 +54,24 @@ enum ImageChangeStep {
     IMAGE_CHANGE_SWITCH,
     IMAGE_CHANGE_GROW
 };
-unsigned char gImageChangeStep = IMAGE_CHANGE_SQUASH;
-u_char gUnusedEndRollFlag = 0; /* 1 byte; cleared in PlayEndRoll, nothing reads it */
-u_char gNextTrackImage = 1;
-unsigned char gMovieStartPending = 0;
+static unsigned char gImageChangeStep = IMAGE_CHANGE_SQUASH;
+static u_char gUnusedEndRollFlag = 0; /* 1 byte; cleared in PlayEndRoll, nothing reads it */
+static u_char gNextTrackImage = 1;
+static unsigned char gMovieStartPending = 0;
 u_char gTrackImageScaleDisabled = 0; /* 1 byte; cleared in PlayIdleAudio and tested for 0 in UpdateTrackImage; never set nonzero */
-u_short gIdleTrackBase[3] = { 169, 699, 0 };
-u_char gFocusedWord = 0;
+static u_short gIdleTrackBase[3] = { 169, 699, 0 };
+static u_char gFocusedWord = 0;
 u_char gUnusedMediaByte = 0; /* 1 byte; nothing reads it */
-unsigned char gChosenWord = 0;
+static unsigned char gChosenWord = 0;
 unsigned char gEndRollState = END_ROLL_NONE;
-unsigned char gPlayerResult = MEDIA_RESULT_NONE;
+static unsigned char gPlayerResult = MEDIA_RESULT_NONE;
 short gDecodedDataFlag = 5;
-u_char gNextImageProgress = 0;
+static u_char gNextImageProgress = 0;
 short gUnusedMediaShort3 = 0; /* 2 bytes; nothing reads it */
-short gSliceBufferSize = 0x1e00;
-short gDecodeMode = 2;
-short gStreamMode = 0;
-u_short gSliceWidth = 0x10;
+static short gSliceBufferSize = 0x1e00;
+static short gDecodeMode = 2;
+static short gStreamMode = 0;
+static u_short gSliceWidth = 0x10;
 FilePart *gSiteParts[2];
 unsigned char gTrackProgress;
 int gProgressStep;
@@ -139,13 +139,13 @@ int RunMediaPlayer(int track, short *endRollOrWord, short *imageParts)
     return gPlayerResult;
 }
 
-short gImageCornerFrame = 0;
-short gWordRingPos[3] = { -1, 9, 19 };
-short gFocusRingPos = 1;
-u_char gUnusedTrackPlayFlag = 0; /* 1 byte; zeroed in PlayMediaTrack, nothing reads it */
-int gWordSpriteWidth = 0;
-short gSortPri = 19;
-u_char gWordDrawOrder[3] = { 0, 1, 2 };
+static short gImageCornerFrame = 0;
+static short gWordRingPos[3] = { -1, 9, 19 };
+static short gFocusRingPos = 1;
+static u_char gUnusedTrackPlayFlag = 0; /* 1 byte; zeroed in PlayMediaTrack, nothing reads it */
+static int gWordSpriteWidth = 0;
+static short gSortPri = 19;
+static u_char gWordDrawOrder[3] = { 0, 1, 2 };
 
 u_long *gStreamRing;
 int gMovieBitstreamHead; /* the first word of a frame's bitstream; written in ReadMovieFrame and StartMovie, nothing reads it */
@@ -207,7 +207,7 @@ static __inline__ void LoadMediaPlayerHudTimInline(int unused, short x, short y,
     FreeHeapBlock(image - 1);
 }
 
-int PlayMediaTrack(void)
+void PlayMediaTrack(void)
 {
     short buf;
     short saved;
@@ -1229,7 +1229,7 @@ static inline void UploadTrackTim(u_long *tim, int x, int y, int slot)
     }
 }
 
-int LoadTrackImages(void)
+void LoadTrackImages(void)
 {
     int i;
     int missingWidth;
@@ -1393,7 +1393,7 @@ void SwapSpuIrqAddr(void)
     SpuSetIRQ(SPU_ON);
 }
 
-int StopMovie(void)
+void StopMovie(void)
 {
     DecDCToutCallback(0);
     StUnSetRing();
@@ -1407,7 +1407,7 @@ int StopMovie(void)
     FreeHeapBlock(sMovieDecoder.runLevel[0]);
     FreeHeapBlock(sMovieDecoder.runLevel[1]);
     FreeHeapBlock(sMovieDecoder.slice[0]);
-    return FreeHeapBlock(sMovieDecoder.slice[1]);
+    FreeHeapBlock(sMovieDecoder.slice[1]);
 }
 
 void PlayIdleMedia(void)
@@ -1618,7 +1618,7 @@ int SeekXaFile(void)
     return CdControl(CdlSeekP, (u_char *)&file.pos, 0);
 }
 
-int InitSprite(GsSPRITE *sprite, int x, int y, int w, int h,
+void InitSprite(GsSPRITE *sprite, int x, int y, int w, int h,
                   int tpage, int u, int v, int cx, int cy,
                   u_long attribute, int mx, int my)
 {

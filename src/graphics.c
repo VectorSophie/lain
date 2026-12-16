@@ -266,6 +266,7 @@ void EvalBezier(int n, double (*points)[3], double *out, double t)
     s = 1.0 - t;
     w = s;
     for (i = last - 1; i >= 0; i--) {
+        /* Original: EvalBezier writes work[0..n-1] before reading work[n-2..0]; Clang caps symbolic loop unrolling and initializing work[] changes bytes */
         out[0] += work[i][0] * w;
         out[1] += work[i][1] * w;
         out[2] += work[i][2] * w;
@@ -602,6 +603,7 @@ void WeightBezierPoints(int n, double (*points)[3], double (*out)[3])
         } else if (i == 1) {
             coefficient = last;
         } else {
+            /* Original: i == 0 and i == 1 initialize coefficient before i >= 2 reads it; initializing it at declaration adds 4 bytes */
             coefficient = coefficient * (last - i + 1) / i;
         }
         weight = coefficient;

@@ -45,7 +45,7 @@ void DrawCaptionDuringMove(short x, short y, int commit);
 void DrawNoSharedNodePanel(void);
 void PlaceCellCaption(int x, int y, int level, int cell);
 void SetTemporaryCaption(int x, int y, const char *text, int replace);
-int UpdateCaption(int startTransition);
+void UpdateCaption(int startTransition);
 int SetCaptionStyle(int style);
 
 extern u_char *gFontPixels;

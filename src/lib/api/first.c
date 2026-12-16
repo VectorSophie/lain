@@ -90,5 +90,5 @@ static struct DIRENTRY *firstFileHook(struct FileState *file, char *path,
         state->mode = 1;
     }
     setFirstFile(sFirst.saved);
-    return (struct DIRENTRY *)sFirst.saved(state, filePath, dirEntry);
+    return (struct DIRENTRY *)(long)sFirst.saved(state, filePath, dirEntry);
 }

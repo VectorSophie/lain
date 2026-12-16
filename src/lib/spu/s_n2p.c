@@ -82,6 +82,7 @@ unsigned long _spu_pitch2note(int center_note, int center_fraction,
     /* For nonzero pitch, normalization puts the high bit at bit 15,
        so both Q15 searches find an entry. */
     pitch <<= 15 - octave_bit;
+    /* Original: nonzero pitch normalizes bit 15 so the table search always sets semitone; initializing adds 16 bytes to LIBSPU:S_N2P */
     for (i = SEMITONES_PER_OCTAVE - 1; i >= 0; i--) {
         if (pitch >= semitone_pitch[i]) {
             semitone = i;
@@ -89,6 +90,7 @@ unsigned long _spu_pitch2note(int center_note, int center_fraction,
         }
     }
     pitch = ((unsigned long)pitch << 15) / semitone_pitch[semitone];
+    /* Original: normalized pitch >= 0x8000 so the fraction search always sets note_value; initializing adds 16 bytes to LIBSPU:S_N2P */
     for (i = NOTE_FRACTION_STEPS - 1; i >= 0; i--) {
         if (pitch >= fraction_pitch[i]) {
             note_value = i;

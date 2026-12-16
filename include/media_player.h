@@ -107,7 +107,7 @@ typedef union {
 extern TrackImage gTrackImage;
 
 int RunMediaPlayer(int track, short *endRollOrWord, short *imageParts);
-int PlayMediaTrack(void);
+void PlayMediaTrack(void);
 void LoadDecodedSlice(void);
 MovieFrame *GetMovieFrame(MovieDecoder *dec);
 int StartXaTrack(int channel);
@@ -118,12 +118,12 @@ void PlayIdleMovie(void);
 void PlayIdleAudio(void);
 int PlayEndRoll(void);
 void ShowTrackImage(int frame);
-int LoadTrackImages(void);
+void LoadTrackImages(void);
 void UpdateTrackImage(void);
 int StartStreamRead(u_char *location);
 void ReadDecodedAudio(void);
 void SwapSpuIrqAddr(void);
-int StopMovie(void);
+void StopMovie(void);
 void PlayIdleMedia(void);
 int RestartXaRead(int command);
 int StartXaRead(int start, int end);
@@ -131,7 +131,7 @@ void MuteCdAudio(void);
 void UnmuteCdAudio(void);
 int GetCdPeakLevel(void);
 int SeekXaFile(void);
-int InitSprite(GsSPRITE *sprite, int x, int y, int w, int h, int tpage, int u, int v, int cx, int cy, u_long attribute, int mx, int my);
+void InitSprite(GsSPRITE *sprite, int x, int y, int w, int h, int tpage, int u, int v, int cx, int cy, u_long attribute, int mx, int my);
 int IsTrackDone(void);
 
 #endif

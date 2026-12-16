@@ -31,7 +31,7 @@ static u_short sTrailLength[TRAIL_COUNT];
 static u_short sTrailOrigin[TRAIL_COUNT][2];
 static GsGLINE *sTrailLines[TRAIL_COUNT];
 
-void DrawLineTrail(int index)
+static void DrawLineTrail(int index)
 {
     volatile int i;
     short b0;
@@ -55,7 +55,7 @@ void DrawLineTrail(int index)
     }
 }
 
-void SeedTrailCurve(int index, int mirror)
+static void SeedTrailCurve(int index, int mirror)
 {
     sTrailControl[index][0].x = rand() % 480;
     sTrailControl[index][0].y = rand() % 360;
@@ -66,7 +66,7 @@ void SeedTrailCurve(int index, int mirror)
     }
 }
 
-void AdvanceTrailPoint(int index)
+static void AdvanceTrailPoint(int index)
 {
     int t;
     int u;

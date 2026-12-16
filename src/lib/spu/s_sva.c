@@ -38,79 +38,79 @@ void SpuSetVoiceAttr(SpuVoiceAttr *arg)
             }
             if (all || (mask & SPU_VOICE_VOLL)) {
                 int volume = arg->volume.left & SPU_VOL_DIRECT_MASK;
-                int mode = SPU_VOL_MODE_DIRECT;
+                int vol_mode = SPU_VOL_MODE_DIRECT;
 
                 if (all || (mask & SPU_VOICE_VOLMODEL)) {
                     switch (arg->volmode.left) {
                     case SPU_VOICE_LINEARIncN:
-                        mode = SPU_VOL_SWEEP_LINEAR_INC_N;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_INC_N;
                         break;
                     case SPU_VOICE_LINEARIncR:
-                        mode = SPU_VOL_SWEEP_LINEAR_INC_R;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_INC_R;
                         break;
                     case SPU_VOICE_LINEARDecN:
-                        mode = SPU_VOL_SWEEP_LINEAR_DEC_N;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_DEC_N;
                         break;
                     case SPU_VOICE_LINEARDecR:
-                        mode = SPU_VOL_SWEEP_LINEAR_DEC_R;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_DEC_R;
                         break;
                     case SPU_VOICE_EXPIncN:
-                        mode = SPU_VOL_SWEEP_EXP_INC_N;
+                        vol_mode = SPU_VOL_SWEEP_EXP_INC_N;
                         break;
                     case SPU_VOICE_EXPIncR:
-                        mode = SPU_VOL_SWEEP_EXP_INC_R;
+                        vol_mode = SPU_VOL_SWEEP_EXP_INC_R;
                         break;
                     case SPU_VOICE_EXPDec:
-                        mode = SPU_VOL_SWEEP_EXP_DEC;
+                        vol_mode = SPU_VOL_SWEEP_EXP_DEC;
                         break;
                     }
                 }
-                if (mode != SPU_VOL_MODE_DIRECT) {
+                if (vol_mode != SPU_VOL_MODE_DIRECT) {
                     if (arg->volume.left > SPU_VOL_SWEEP_RATE_MAX) {
                         volume = SPU_VOL_SWEEP_RATE_MAX;
                     } else if (arg->volume.left < 0) {
                         volume = 0;
                     }
                 }
-                _spu_RXX[reg + SPU_VREG_VOL_L] = volume | mode;
+                _spu_RXX[reg + SPU_VREG_VOL_L] = volume | vol_mode;
             }
             if (all || (mask & SPU_VOICE_VOLR)) {
                 int volume = arg->volume.right & SPU_VOL_DIRECT_MASK;
-                int mode = SPU_VOL_MODE_DIRECT;
+                int vol_mode = SPU_VOL_MODE_DIRECT;
 
                 if (all || (mask & SPU_VOICE_VOLMODER)) {
                     switch (arg->volmode.right) {
                     case SPU_VOICE_LINEARIncN:
-                        mode = SPU_VOL_SWEEP_LINEAR_INC_N;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_INC_N;
                         break;
                     case SPU_VOICE_LINEARIncR:
-                        mode = SPU_VOL_SWEEP_LINEAR_INC_R;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_INC_R;
                         break;
                     case SPU_VOICE_LINEARDecN:
-                        mode = SPU_VOL_SWEEP_LINEAR_DEC_N;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_DEC_N;
                         break;
                     case SPU_VOICE_LINEARDecR:
-                        mode = SPU_VOL_SWEEP_LINEAR_DEC_R;
+                        vol_mode = SPU_VOL_SWEEP_LINEAR_DEC_R;
                         break;
                     case SPU_VOICE_EXPIncN:
-                        mode = SPU_VOL_SWEEP_EXP_INC_N;
+                        vol_mode = SPU_VOL_SWEEP_EXP_INC_N;
                         break;
                     case SPU_VOICE_EXPIncR:
-                        mode = SPU_VOL_SWEEP_EXP_INC_R;
+                        vol_mode = SPU_VOL_SWEEP_EXP_INC_R;
                         break;
                     case SPU_VOICE_EXPDec:
-                        mode = SPU_VOL_SWEEP_EXP_DEC;
+                        vol_mode = SPU_VOL_SWEEP_EXP_DEC;
                         break;
                     }
                 }
-                if (mode != SPU_VOL_MODE_DIRECT) {
+                if (vol_mode != SPU_VOL_MODE_DIRECT) {
                     if (arg->volume.right > SPU_VOL_SWEEP_RATE_MAX) {
                         volume = SPU_VOL_SWEEP_RATE_MAX;
                     } else if (arg->volume.right < 0) {
                         volume = 0;
                     }
                 }
-                _spu_RXX[reg + SPU_VREG_VOL_R] = volume | mode;
+                _spu_RXX[reg + SPU_VREG_VOL_R] = volume | vol_mode;
             }
             if (all || (mask & SPU_VOICE_WDSA)) {
                 _spu_FsetRXXa(reg | SPU_VREG_START_ADDR, arg->addr);

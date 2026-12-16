@@ -118,7 +118,7 @@ static long ClearPadControl(void)
 
 static long IsVBlankPending(void)
 {
-    struct IntrReg *regs = intr;
+    volatile struct IntrReg *regs = intr;
 
     if (!(regs->mask & INTR_MASK_VBLANK) || !(regs->stat & INTR_MASK_VBLANK)) {
         return 0;

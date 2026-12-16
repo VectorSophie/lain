@@ -4,6 +4,9 @@
 
 #include <sys/types.h>
 
+/* PlayStation 1 KiB fast scratchpad RAM (D-cache mapped). */
+#define PSX_SCRATCHPAD_ADDR     0x1f800000
+
 #define INTR_STAT_ADDR          0x1f801070
 #define INTR_MASK_ADDR          0x1f801074
 
@@ -56,6 +59,20 @@ struct Sio0Reg {
     u_short baud;
 };
 
+/* The link cable port (SIO1). */
+#define SIO1_REG_BASE           0x1f801050
+
+struct Sio1Reg {
+    u_char data;
+    u_char unused0[3];          /* nothing reads or writes unused0..unused2 */
+    u_short status;
+    u_short unused1;
+    u_short mode;
+    u_short control;
+    u_short unused2;
+    u_short baud;
+};
+
 /* DMA channels: registers MADR, BCR, CHCR at 16-byte steps from 0x1f801080. */
 #define DMA_MDEC_IN             0
 #define DMA_MDEC_OUT            1
@@ -102,6 +119,17 @@ struct DmaChReg {
     u_long chcr;
     u_long unused;              /* nothing reads or writes it */
 };
+
+#define PSX_DMA_CHANNELS        ((volatile struct DmaChReg *)DMA0_MADR_ADDR)
+
+struct PsxDmaPorts {
+    struct DmaChReg ch[DMA_CH_COUNT];
+    u_long dpcr;
+    u_long dicr;
+};
+
+#define PSX_DMA_PORTS           ((volatile struct PsxDmaPorts *)(DMA0_MADR_ADDR))
+#define PSX_DMA_WORDS           ((volatile unsigned int *)(DMA0_MADR_ADDR))
 
 /* DICR: bits 24..30 are the channels' interrupt flags, cleared by writing 1. */
 #define DICR_BUS_ERROR          0x8000
@@ -152,6 +180,9 @@ struct RCntReg {
     u_long unused3;
 };
 
+#define PSX_ROOT_COUNTER(n) \
+    ((volatile struct RCntReg *)(RCNT_REG_BASE + (n) * sizeof(struct RCntReg)))
+
 #define CDROM_REG0_ADDR         0x1f801800
 #define CDROM_REG1_ADDR         0x1f801801
 #define CDROM_REG2_ADDR         0x1f801802
@@ -170,7 +201,10 @@ struct RCntReg {
 
 /* SPU registers (0x1f801c00..0x1f801dff, 16 bits each) and the SPU's bus delay register. */
 #define SPU_REG_BASE            0x1f801c00
+#define SPU_REVERB_REG_BASE     0x1f801dc0
 #define SPU_DELAY_ADDR          0x1f801014
+#define PSX_SPU_HALFWORDS       ((volatile unsigned short *)(SPU_REG_BASE))
+#define PSX_SPU_DELAY           ((volatile unsigned int *)(SPU_DELAY_ADDR))
 
 /* SPU sound RAM, in bytes. */
 #define SPU_RAM_SIZE            0x80000
@@ -232,8 +266,11 @@ struct RCntReg {
 #define SPUCNT_NOISE_CLK_BITS   (SPUCNT_NOISE_CLK_MASK << SPUCNT_NOISE_CLK_SHIFT)
 #define SPUCNT_UNMUTE           0x4000
 #define SPUCNT_ENABLE           0x8000
-#define SPUSTAT_MASK            0x07ff
-#define SPUSTAT_DMA_BUSY        0x0400
-#define SPUSTAT_CAPTURE_HALF    0x0800  /* capture buffers: 1 while the second half is written */
+/* SPUSTAT bits 0..10: current mode echo (0..5), IRQ (6), DMA req (7..9),
+ * and bit 10 data transfer busy (set during manual I/O or DMA transfers). */
+#define SPUSTAT_MASK                0x07ff
+#define SPUSTAT_DATA_TRANSFER_BUSY  0x0400
+#define SPUSTAT_DMA_BUSY            SPUSTAT_DATA_TRANSFER_BUSY
+#define SPUSTAT_CAPTURE_HALF        0x0800  /* capture buffers: 1 while the second half is written */
 
 #endif /* _PSX_HW_H_ */

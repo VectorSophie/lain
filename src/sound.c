@@ -17,7 +17,7 @@ short gVabId;
 short gMusicIndex;
 short gGridMusicSeq;
 short gAboutMusicSeq;
-u_char gUnusedSoundBuf[16] = { 0 }; /* 16 bytes; PlaySound writes element 0, nothing reads it */
+static u_char gUnusedSoundBuf[16] = { 0 }; /* 16 bytes; PlaySound writes element 0, nothing reads it */
 
 void InitSound(int reset)
 {

@@ -24,7 +24,7 @@
 DVECTOR gGateFlightStart;
 short gGateFlightActive;
 
-GsSPRITE gGateSprites[6] = {
+static GsSPRITE gGateSprites[6] = {
     { 0x00, 100, 24, 0x78, 0x10, 0x17, 0x00, 0x00, 320, 329, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
     { 0x00, 88, 48, 0x90, 0x10, 0x17, 0x00, 0x10, 320, 329, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
     { 0x00, 104, 176, 0x70, 0x20, 0x17, 0x90, 0x00, 320, 329, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
@@ -32,7 +32,7 @@ GsSPRITE gGateSprites[6] = {
     { 0x00, 193, 175, 0x38, 0x20, 0x17, 0x38, 0x28, 336, 329, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
     { 0x00, 193, 207, 0x38, 0x10, 0x18, 0x00, 0x00, 320, 329, 0x80, 0x80, 0x80, 0, 0, 0, 0, 0 },
 };
-u_long gGateClut[8] = {
+static u_long gGateClut[8] = {
     0x18630000, 0x00003ce6, 0x00000000, 0x00007ded, 0x00000000, 0x00000000, 0x00000000, 0x00000000,
 };
 
@@ -236,7 +236,7 @@ unsigned char gWideDigit3[4] = { 130, 82, 0, 0 };
 unsigned char gWideDigit2[4] = { 130, 81, 0, 0 };
 unsigned char gWideDigit1[4] = { 130, 80, 0, 0 };
 unsigned char gWideDigit0[4] = { 130, 79, 0, 0 };
-char gWideSpace[4] = { 0x81, 0x40, 0x00, 0x00 };
+static char gWideSpace[4] = { 0x81, 0x40, 0x00, 0x00 };
 
 int InitMemCard(void)
 {
@@ -322,7 +322,7 @@ int PollMemCardSync(void)
     return 0;
 }
 
-void AppendWideNumber(char *buf, int value, int pad)
+static void AppendWideNumber(char *buf, int value, int pad)
 {
     int digit;
 
@@ -354,7 +354,7 @@ char *gWideDigits[10] = {
     (void *)&gWideDigit4, (void *)&gWideDigit5, (void *)&gWideDigit6, (void *)&gWideDigit7,
     (void *)&gWideDigit8, (void *)&gWideDigit9,
 };
-CardHeader gCardHeaderTemplate = {
+static CardHeader gCardHeaderTemplate = {
     {
         83, 67, 19, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
         0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -390,11 +390,11 @@ CardHeader gCardHeaderTemplate = {
 
 /* Shift-JIS memory-card title prefixes ("連続ゲイム小説［ｌａｉｎ］　第", 1-in-70 "ゲノム" variant)
  * and stat labels ("ときめき度", "はるまげ度", "がっくり度"; "毒電波" is inline in PackCardSaveBlock). */
-const CardTitlePrefix gCardTitlePrefix = { "\230\101\221\261\203\121\203\103\203\200\217\254\220\340\201\155\202\214\202\201\202\211\202\216\201\156\201\100\221\346" };
-const CardTitlePrefix gCardTitlePrefixRare = { "\230\101\221\261\203\121\203\155\203\200\217\254\220\340\201\155\202\214\202\201\202\211\202\216\201\156\201\100\221\346" };
-const char gTokimekiLabel[12] = "\202\306\202\253\202\337\202\253\223\170";
-const char gHarumageLabel[12] = "\202\315\202\351\202\334\202\260\223\170";
-const char gGakkuriLabel[12] = "\202\252\202\301\202\255\202\350\223\170";
+static const CardTitlePrefix gCardTitlePrefix = { "\230\101\221\261\203\121\203\103\203\200\217\254\220\340\201\155\202\214\202\201\202\211\202\216\201\156\201\100\221\346" };
+static const CardTitlePrefix gCardTitlePrefixRare = { "\230\101\221\261\203\121\203\155\203\200\217\254\220\340\201\155\202\214\202\201\202\211\202\216\201\156\201\100\221\346" };
+static const char gTokimekiLabel[12] = "\202\306\202\253\202\337\202\253\223\170";
+static const char gHarumageLabel[12] = "\202\315\202\351\202\334\202\260\223\170";
+static const char gGakkuriLabel[12] = "\202\252\202\301\202\255\202\350\223\170";
 
 enum CardTitleStat {
     CARD_STAT_TOKIMEKI,
@@ -427,7 +427,7 @@ int PackCardSaveBlock(CardSaveBlock *block)
     strcat(title, "\x89\xf1\x81\x46");
     switch (rand() % 4) {
     case CARD_STAT_TOKIMEKI:
-        strcat(title, gTokimekiLabel);
+        strcat(title, (char *)gTokimekiLabel);
         AppendWideNumber(title, gTokimekiPercent, 1);
         strcat(title, "\x81\x93");
         break;
@@ -438,15 +438,16 @@ int PackCardSaveBlock(CardSaveBlock *block)
             strcat(title, "\x82\xc2");
             break;
         }
-        /* fall through */
+        goto card_stat_harumage;
     case CARD_STAT_HARUMAGE:
+    card_stat_harumage:
         title = &block->contents.header.bytes[4];
-        strcat(title, gHarumageLabel);
+        strcat(title, (char *)gHarumageLabel);
         AppendWideNumber(title, gHarumagePercent, 1);
         strcat(title, "\x81\x93");
         break;
     case CARD_STAT_GAKKURI:
-        strcat(title, gGakkuriLabel);
+        strcat(title, (char *)gGakkuriLabel);
         AppendWideNumber(title, gGakkuriPercent, 1);
         strcat(title, "\x81\x93");
         break;

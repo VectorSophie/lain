@@ -24,7 +24,7 @@
 u_long *gStripTim = 0;
 u_int gStripScrollStep;
 
-void ScrollStripQuads(POLY_FT4 *left, POLY_FT4 *right, u_char shade)
+static void ScrollStripQuads(POLY_FT4 *left, POLY_FT4 *right, u_char shade)
 {
     RECT rect;
     TIM_IMAGE tim;
@@ -96,7 +96,7 @@ enum OpeningFlash {
     OPENING_FLASH_SEQ_B
 };
 
-int RunStartScreen(void)
+void RunStartScreen(void)
 {
     short pos[2];
     short wait[2][6];
@@ -219,9 +219,9 @@ int RunStartScreen(void)
     quads[4].attribute = 0x800000;
     quads[5].attribute = 0x40000000;
     quads[6].attribute = 0x40800000;
-    UploadTextToVram("Are you sure?", 704, 368, TEXT_UPLOAD_LARGE, 0);
-    UploadTextToVram("Yes", 704, 392, TEXT_UPLOAD_LARGE, 0);
-    UploadTextToVram("No", 704, 416, TEXT_UPLOAD_LARGE, 0);
+    UploadTextToVram((u_char *)"Are you sure?", 704, 368, TEXT_UPLOAD_LARGE, 0);
+    UploadTextToVram((u_char *)"Yes", 704, 392, TEXT_UPLOAD_LARGE, 0);
+    UploadTextToVram((u_char *)"No", 704, 416, TEXT_UPLOAD_LARGE, 0);
     for (i = 0; i < 6; i++) {
         wait[0][i] = rand() % 40 + 10;
         wait[1][i] = rand() % 40 + 10;
@@ -318,6 +318,7 @@ int RunStartScreen(void)
             quads[2].g = 128 - i * 4;
             quads[2].b = 128 - i * 4;
             SortRotatedSpriteQuad(&quads[2], &gSubOt[gActiveBuffer], 1);
+            /* Original: START_MENU_OPEN initializes choice before advancing here; initializing it at declaration adds bytes */
             if (choice == 0) {
                 sprites[14].cx = 352;
                 sprites[15].cx = 336;
@@ -386,6 +387,7 @@ int RunStartScreen(void)
             GsSortPoly(&polyB, &gSubOt[gActiveBuffer], 10);
             i++;
             i %= 64;
+            /* Original: START_MENU_OPEN initializes choosing before advancing to START_CHOOSE; initializing it at declaration adds bytes */
             if (choosing == 0) {
                 j = 0;
                 if (choice != 0) {
@@ -396,6 +398,7 @@ int RunStartScreen(void)
             }
             break;
         case START_LOAD_OPEN:
+            /* Original: START_CHOOSE sets j = 0 before advancing to START_LOAD_OPEN; initializing it at declaration adds bytes */
             n = 128 - j * 4;
             sprites[13].r = n;
             sprites[13].g = n;
@@ -472,6 +475,7 @@ int RunStartScreen(void)
             }
             break;
         case START_LOAD:
+            /* Original: START_LOAD_OPEN sets sub before advancing to START_LOAD; initializing it at declaration adds bytes */
             switch (sub) {
             case MEMCARD_LOAD_ACCEPT:
                 AcceptMemCard();
@@ -544,6 +548,7 @@ int RunStartScreen(void)
                 r = PollMemCardSync();
                 if (r != 0) {
                     if (r == 1) {
+                        /* Original: MEMCARD_LOAD_START_READ allocates buf before advancing here; initializing it at declaration adds bytes */
                         if (UnpackCardSaveBlock(buf) != 0) {
                             sub++;
                         } else {
@@ -556,6 +561,7 @@ int RunStartScreen(void)
                         switch (r) {
                         case McErrCardNotExist:
                             sub = MEMCARD_LOAD_ACCEPT;
+                            /* Original: MEMCARD_LOAD_OPEN sets waitCount before advancing here; initializing it at declaration adds bytes */
                             if (--waitCount == 0) {
                                 PlaySound(SFX_ALERT);
                                 sub = MEMCARD_LOAD_ERR_NO_CARD;
@@ -760,7 +766,7 @@ exit:
     FreeHeapBlock(image);
 }
 
-int InitKanaEntry(KanaEntry *menu)
+void InitKanaEntry(KanaEntry *menu)
 {
     int i, col;
 
@@ -910,7 +916,7 @@ int InitKanaEntry(KanaEntry *menu)
     menu->count = 0;
 }
 
-void DrawKanaChart(KanaEntry *p)
+static void DrawKanaChart(KanaEntry *p)
 {
     int row;
     int col;
@@ -973,7 +979,7 @@ void DrawKanaChart(KanaEntry *p)
     }
 }
 
-void DrawKanaText(KanaEntry *p)
+static void DrawKanaText(KanaEntry *p)
 {
     int i;
     int j;
@@ -996,7 +1002,7 @@ void DrawKanaText(KanaEntry *p)
     }
 }
 
-void IncrementKanaRow(KanaEntry *p)
+static void IncrementKanaRow(KanaEntry *p)
 {
     short row = p->row;
 
@@ -1027,7 +1033,7 @@ void IncrementKanaRow(KanaEntry *p)
     }
 }
 
-void ApplySelectedKana(KanaEntry *p)
+static void ApplySelectedKana(KanaEntry *p)
 {
     int accentColumn;
     u_char c;
@@ -1400,7 +1406,7 @@ int RunKanaEntryMenu(KanaEntry *menu)
     }
 }
 
-int RomanizeKanaText(KanaEntry *entry)
+void RomanizeKanaText(KanaEntry *entry)
 {
     int i;
     int n;

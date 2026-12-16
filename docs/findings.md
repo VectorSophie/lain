@@ -88,8 +88,6 @@ Proof: `src/main.c` (`main`, outer-loop reset after the grid loop), `src/sound.c
 
 Proof: `include/pad.h` (`enum PadEvent`), `src/pad.c` (`ReadPadEvent`), `src/kana_entry.c` (`RomanizeKanaText`), `src/memcard.c` (`PackCardSaveBlock`, `UnpackCardSaveBlock`), `src/voice_screen.c` (`RunVoiceScreen`), `src/speech.c` (`BuildSpeechPcm`).
 
----
-
 ## Table rows and disc content nothing references
 
 ### Ten `Env` nodes sit off the grid, hiding twelve of the 51 title strings
@@ -182,8 +180,6 @@ Proof: `src/string_tables.c` (`gWords[34, 101, 125, 176, 217]`), `src/nodes.c` (
 
 Proof: `include/media_player.h` (`enum EndRollState`), `src/media_player.c` (`GetMovieFrame`, `if (gEndRollState == END_ROLL_PLAYING)` (`3`) block; `PlayEndRoll`, `gNodes` loop; `gEndRollSegments[57]`), `src/nodes.c` (`gNodes[0..56]`), disc file `SITEB.BIN` part 554.
 
----
-
 ## Rare and conditional behaviour
 
 ### One in 70 saves writes "Genome" in the memory-card title
@@ -251,8 +247,6 @@ Proof: `include/nodes.h` (`enum NodeKind`), `src/nodes.c` (`gNodes[709..715]`), 
 `InitGridScene` (`src/grid_scene.c`) calls `srand(0xa)`, resetting `LIBC2`'s random generator to the constant seed `10` at boot and whenever `ResetGridSceneToCell` rebuilds the grid (`InitGridState`, `RestoreGridCursor`). The only other `srand` calls in the executable are `srand(rand())` in `PlayIdleMovie` and `PlayIdleAudio`.
 
 Proof: `src/grid_scene.c` (`InitGridScene`, `srand(0xa)` call; `ResetGridSceneToCell`), `src/media_player.c` (`PlayIdleMovie` and `PlayIdleAudio`, `srand(rand())` calls).
-
----
 
 ## How the game was built
 

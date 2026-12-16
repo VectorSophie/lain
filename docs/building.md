@@ -206,8 +206,8 @@ read from the reader's executable, and states those by hash:
 
 ## Runtime verification
 
-Verification covers byte-exact executable relinking of `SLPS_016.03` / `SLPS_016.04` and replay on authenticated
-retail discs: the rebuilt executable is compared frame by frame against the retail executable on a deterministic
+Verification covers byte-exact executable relinking of `SLPS_016.03` / `SLPS_016.04` and replay on retail
+discs: the rebuilt executable is compared frame by frame against the retail executable on a deterministic
 PlayStation emulator across four calibrated NTSC-J scenarios (6,450 frames total, all matching retail bit
 for bit across display framebuffers, GPU primitive counts, SPU register-write digest and sound-RAM hash, CD reads,
 and virtual memory card bytes):
@@ -235,7 +235,7 @@ build tables:
 1. The six `LIBPAD` modules patched by `build.sh` from `config/lain/stated.tsv` are raw unrelocated bytes cut from
    the retail executable; a relocated link requires relocatable objects compiled from `src/lib/libpad/*.c` instead.
 2. Reordering `.bss` commons without `config/lain/commons.tsv` is constrained by an existing retail buffer overflow
-   on the start screen: `StepLineTrails` sorts 2,032 `DrawGLine` packets per frame (`48,768` bytes before sprites
-   and quads) into a `36,000`-byte half of `gPacketArea[2][36000]`, overflowing `gPacketArea[1]` by ~13 KB into
+   on the start screen: `StepLineTrails` sorts 2,032 `DrawGLine` packets per frame (48,768 bytes before sprites
+   and quads) into a 36,000-byte half of `gPacketArea[2][36000]`, overflowing `gPacketArea[1]` by ~13 KB into
    `gPointDeltas` and inactive `gOtTags0`
    ([findings.md](findings.md#steplinetrails-overflows-gpacketarea1-by-13-kb-into-gpointdeltas-and-gottags0)).

@@ -360,7 +360,7 @@ int FntPrint(int id, ...)
 
     va_start(args, id);
     if (id < 0 || id >= fontCount) {
-        fmt = (const signed char *)id;
+        fmt = (const signed char *)(long)id;
         id = dumpId;
         if (!Font[id].text)
             return -1;
@@ -432,6 +432,7 @@ int FntPrint(int id, ...)
                 len = strlen(p);
                 break;
             }
+            /* Original: Sony's LIBGPU:FONT omits a default case for unknown format specs; initializing len changes FntPrint bytes */
             while (len < width) {
                 ch = ' ';
                 FONT_PUT(f, ch);

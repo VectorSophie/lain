@@ -108,8 +108,9 @@ int prnt(int output, const signed char *format, va_list ap)
             goto pforw;
         case 'D':
             flags |= LONGARG;
-            /* fall through */
+            goto conv_dec;
         case 'd': case 'i':
+        conv_dec:
             value = (flags & LONGARG) ? va_arg(ap, long) :
                     (flags & SHORTARG) ? va_arg(ap, short) : va_arg(ap, int);
             if ((long)value < 0) {
@@ -128,8 +129,9 @@ int prnt(int output, const signed char *format, va_list ap)
             break;
         case 'O':
             flags |= LONGARG;
-            /* fall through */
+            goto conv_oct;
         case 'o':
+        conv_oct:
             value = (flags & LONGARG) ? va_arg(ap, long) :
                     (flags & SHORTARG) ? va_arg(ap, short) : va_arg(ap, int);
             base = 8;
@@ -153,16 +155,18 @@ int prnt(int output, const signed char *format, va_list ap)
             goto pforw;
         case 'U':
             flags |= LONGARG;
-            /* fall through */
+            goto conv_uint;
         case 'u':
+        conv_uint:
             value = (flags & LONGARG) ? va_arg(ap, long) :
                     (flags & SHORTARG) ? va_arg(ap, short) : va_arg(ap, int);
             base = 10;
             goto nosign;
         case 'X':
             digits = "0123456789ABCDEF";
-            /* fall through */
+            goto conv_hex;
         case 'x':
+        conv_hex:
             value = (flags & LONGARG) ? va_arg(ap, long) :
                     (flags & SHORTARG) ? va_arg(ap, short) : va_arg(ap, int);
             base = 16;

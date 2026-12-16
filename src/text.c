@@ -107,7 +107,7 @@ int CopyLargeGlyph(int pos, int c, int fixed)
     return width;
 }
 
-void PrepareCaptionSprites(void)
+static void PrepareCaptionSprites(void)
 {
     RECT rect;
     GsSPRITE *sprite;
@@ -267,7 +267,7 @@ int UploadTextToVram(u_char *text, int x, int y, int mode, int fixedWidth)
     return pixelWidth;
 }
 
-void SetCellCaption(int level, int cell)
+static void SetCellCaption(int level, int cell)
 {
     int nodeIndex;
     int i;
@@ -423,7 +423,7 @@ void InitText(int x, int y)
     FreeHeapBlock(second);
 }
 
-void DrawCaption(void)
+static void DrawCaption(void)
 {
     int oppositeSide;
     short x;
@@ -546,7 +546,7 @@ void DrawCaption(void)
     }
 }
 
-void DrawCaptionLeaving(void)
+static void DrawCaptionLeaving(void)
 {
     int showAlternateRow;
     short anchorX;
@@ -731,7 +731,7 @@ void DrawCaptionLeaving(void)
     }
 }
 
-void DrawCaptionArriving(void)
+static void DrawCaptionArriving(void)
 {
     int flag;
     short x;
@@ -1117,7 +1117,7 @@ void SetTemporaryCaption(int x, int y, const char *text, int replace)
     PrepareCaptionSprites();
 }
 
-int UpdateCaption(int startTransition)
+void UpdateCaption(int startTransition)
 {
     int i;
 

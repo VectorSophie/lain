@@ -25,8 +25,8 @@ typedef struct {
     int length;
 } SpeechClip;
 
-int gSpeechPcmSize = 0;
-short gLoadedClipCount = 0;
+static int gSpeechPcmSize = 0;
+static short gLoadedClipCount = 0;
 char *gVoicePartNames;
 static SpeechClip sSpeechClips[16];
 static char sUnusedBytes[32]; /* 32 bytes; nothing reads them */
@@ -46,6 +46,7 @@ int InterpolateCurve(unsigned int value, CurvePoint *points, unsigned int count)
     if ((float)value >= points[count - 1].x) {
         return points[count - 1].y;
     }
+    /* Original: bounds checks ensure points[0].x < value < points[count-1].x so loop sets result; initializing result or returning inline changes bytes */
     for (i = 0; i < count; i++) {
         if ((float)value < points[i].x) {
             t = ((float)value - points[i - 1].x) / (points[i].x - points[i - 1].x);
@@ -56,7 +57,7 @@ int InterpolateCurve(unsigned int value, CurvePoint *points, unsigned int count)
     return result;
 }
 
-void LimitSpeechAmplitude(short *samples)
+static void LimitSpeechAmplitude(short *samples)
 {
     int i;
     int limit;
@@ -85,7 +86,7 @@ void LimitSpeechAmplitude(short *samples)
     }
 }
 
-int LoadSpeechClip(char *name)
+static int LoadSpeechClip(char *name)
 {
     short i;
     short hasUnderscore;
@@ -205,7 +206,7 @@ short *BuildSpeechPcm(u_char *romaji, int *pcmByteCount, u_char *clipCount)
     char wavName[16];
     u_char syllable[4];
     char nameLine[16];
-    char *nameBuffer;
+    char *nameBuffer = nameLine;
     char *format;
     void *packedNames;
     int request;

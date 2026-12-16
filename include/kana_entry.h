@@ -41,10 +41,10 @@ extern u_char gKanaCellShades[84];
 extern SpritePosition8 gKanaTilePositions[8];
 extern u_char gPlayerName[56];
 
-int RunStartScreen(void);
-int InitKanaEntry(KanaEntry *menu);
+void RunStartScreen(void);
+void InitKanaEntry(KanaEntry *menu);
 int RunKanaEntryMenu(KanaEntry *menu);
-int RomanizeKanaText(KanaEntry *entry);
+void RomanizeKanaText(KanaEntry *entry);
 int RunNameEntry(void);
 
 #endif

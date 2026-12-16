@@ -108,8 +108,9 @@ static long _card_exist_back(long *step)
         _exist_event = 0;
         _exist_retry = 0;
         *step = 10;
-        /* fall through */
+        goto exist_step10;
     case 10:
+    exist_step10:
         _clr_card_event();
         _card_info(_mcr.chan);
         (*step)++;
@@ -132,8 +133,9 @@ static long _card_exist_back(long *step)
                 *step = 10;
                 break;
             }
-            /* fall through */
+            goto exist_fail;
         default:
+        exist_fail:
             _card_known &= ~(1 << _mcr.chan);
             _mcr.result = _rslt_to_code(_exist_event);
             return 1;
@@ -188,8 +190,9 @@ static long _card_accept_back(long *step)
             return 0;
         _get_card_event_x();
         *step = 30;
-        /* fall through */
+        goto accept_step30;
     case 30:
+    accept_step30:
         _clr_card_event();
         _card_load(_mcr.chan);
         (*step)++;
@@ -208,8 +211,9 @@ static long _card_accept_back(long *step)
                 *step = 30;
                 break;
             }
-            /* fall through */
+            goto accept_fail;
         default:
+        accept_fail:
             if (_accept_event == 4) {
                 _mcr.result = McErrNotFormat;
             } else {
@@ -297,8 +301,9 @@ static long _card_read_data_back(long *step)
     case 0:
         _read_retry = 0;
         *step = 10;
-        /* fall through */
+        goto read_step10;
     case 10:
+    read_step10:
         while (lseek(_mcr.fd, _mcr.ofs, 0) != _mcr.ofs)
             ;
         _clr_card_event();
@@ -433,8 +438,9 @@ static long _card_read_file_back(long *step)
             _mcr.result = McErrFileNotExist;
             return 1;
         }
-        /* fall through */
+        goto read_file_step11;
     case 11:
+    read_file_step11:
         *step = 20;
         UserFuncOpen(_card_read_data_back);
         return 0;
@@ -492,8 +498,9 @@ static long _card_write_file_back(long *step)
             _mcr.result = McErrFileNotExist;
             return 1;
         }
-        /* fall through */
+        goto write_file_step11;
     case 11:
+    write_file_step11:
         *step = 20;
         UserFuncOpen(_card_write_data_back);
         return 0;
@@ -621,6 +628,7 @@ long MemCardCreateFile(long chan, char *file, long blocks)
         MemCardAccept(chan);
         MemCardSync(0, 0, &rslt);
         MemCardCallback(_open_callback);
+        /* Original: MemCardAccept sets _mcr.cmd before MemCardSync writes rslt; initializing rslt changes LIBMCRD bytes */
         if (rslt == McErrNone)
             return McErrBlockFull;
         if (rslt == McErrNewCard)
@@ -696,7 +704,7 @@ long MemCardUnformat(long chan)
     for (i = 0; i < 15; i++) {
         _clr_card_event();
         _new_card();
-        _card_write(chan, i, buf);
+        _card_write(chan, i, (unsigned char *)buf);
         if (_get_card_event_x() != 0)
             return 0;
     }

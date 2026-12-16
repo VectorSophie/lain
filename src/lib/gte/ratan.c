@@ -95,6 +95,7 @@ long ratan2(long y, long x)
         if (y & RATAN_OVERFLOW_MASK) {
             ratio = y / (x >> 10);
         } else {
+            /* Original: Sony's LIBGTE:RATAN negates y without guarding y == LONG_MIN && x == 0; adding a guard changes LIBGTE:RATAN bytes */
             ratio = (y << 10) / x;
         }
         angle = ratan_tbl[ratio];

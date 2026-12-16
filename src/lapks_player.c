@@ -110,7 +110,7 @@ void InitClipPlaybackSlots(void)
     gUnusedClipWord = 0;
 }
 
-void PollIdleClipReads(void)
+static void PollIdleClipReads(void)
 {
     int i;
     int status;
@@ -138,7 +138,7 @@ void PollIdleClipReads(void)
     }
 }
 
-void LoadRandomIdleClip(int slotIndex)
+static void LoadRandomIdleClip(int slotIndex)
 {
     int n;
 
@@ -172,10 +172,10 @@ void LoadRandomIdleClip(int slotIndex)
     }
 }
 
-short gClipSoundProgram = 0;
+static short gClipSoundProgram = 0;
 int gClipPlaying;
 
-void PlayIdleClip(void)
+static void PlayIdleClip(void)
 {
     int selected;
     int leastUsed;
@@ -302,8 +302,8 @@ int LoadColumnTurnClips(int group)
     return 0;
 }
 
-int gLevelMoveClipParts[2][1] = { 14, 15 };
-ClipSoundProgram gLevelMoveSoundPrograms[1] = {
+static int gLevelMoveClipParts[2][1] = { 14, 15 };
+static ClipSoundProgram gLevelMoveSoundPrograms[1] = {
     { 0, 0 },
 };
 
@@ -396,8 +396,8 @@ int LoadSystemMenuClip(void)
     return 1;
 }
 
-int gGridEntryClipParts[1] = { 54 };
-ClipSoundProgram gGridEntrySoundPrograms[1] = {
+static int gGridEntryClipParts[1] = { 54 };
+static ClipSoundProgram gGridEntrySoundPrograms[1] = {
     { 0, 0 },
 };
 
@@ -680,7 +680,7 @@ int PlayGridEntryClip(void)
     return PlaySequenceClips(1);
 }
 
-short gFirstFrameSlots[4] = { 3, 1, 2, 4 };
+static short gFirstFrameSlots[4] = { 3, 1, 2, 4 };
 
 void FreeIdleClips(void)
 {

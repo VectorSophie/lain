@@ -862,7 +862,7 @@ void ProjectCellsToScreen(void)
     }
 }
 
-char gLevelNumberFormat[8] = "%02d";
+static char gLevelNumberFormat[8] = "%02d";
 
 void SortGridScene(void)
 {
@@ -1716,6 +1716,7 @@ void StepCellFlightEnd(void)
         if (--gFlightEndFramesLeft == 37) {
             for (i = 0; i < 20; i++) {
                 pts[i].vx = (gSineTable[i] >> 16) * 10;
+                /* Original: original binary bug — case OPEN_CLIP_REFUSE_VANISH reads local MATRIX lw without initializing it in this branch */
                 pts[i].vy = lw.t[1];
                 pts[i].vz = (gSineTable[i] >> 16) * 10;
                 gFlightEndCoords[i].coord.coord.t[0] = lw.t[0];

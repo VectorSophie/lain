@@ -150,42 +150,42 @@ static int getintr(void)
 	case CdlAcknowledge:
 		if (err) {
 			Intr[0] = CdlDiskError;
-			cpy(Result[0], result, CD_RESULT_SIZE);
+			cpy(Result[0], (u_char *)result, CD_RESULT_SIZE);
 			return INTR_FLAG_SYNC;
 		}
 		if (Com.sync[CD_com]) {
 			Intr[0] = CdlAcknowledge;
-			cpy(Result[0], result, CD_RESULT_SIZE);
+			cpy(Result[0], (u_char *)result, CD_RESULT_SIZE);
 			return INTR_FLAG_ACK;
 		}
 		Intr[0] = CdlComplete;
-		cpy(Result[0], result, CD_RESULT_SIZE);
+		cpy(Result[0], (u_char *)result, CD_RESULT_SIZE);
 		return INTR_FLAG_SYNC;
 
 	case CdlComplete:
 		Intr[0] = err ? CdlDiskError : CdlComplete;
-		cpy(Result[0], result, CD_RESULT_SIZE);
+		cpy(Result[0], (u_char *)result, CD_RESULT_SIZE);
 		return INTR_FLAG_SYNC;
 
 	case CdlDataReady:
 		if (err && nres == 1)
 			err = 0;
 		Intr[1] = err ? CdlDiskError : CdlDataReady;
-		cpy(Result[1], result, CD_RESULT_SIZE);
+		cpy(Result[1], (u_char *)result, CD_RESULT_SIZE);
 		*CD_REG0 = CD_BANK_COMMAND;
 		*CD_REG3 = 0;
 		return INTR_FLAG_READY;
 
 	case CdlDataEnd:
 		Intr[1] = Intr[2] = CdlDataEnd;
-		cpy(Result[2], result, CD_RESULT_SIZE);
-		cpy(Result[1], result, CD_RESULT_SIZE);
+		cpy(Result[2], (u_char *)result, CD_RESULT_SIZE);
+		cpy(Result[1], (u_char *)result, CD_RESULT_SIZE);
 		return INTR_FLAG_READY;
 
 	case CdlDiskError:
 		Intr[0] = Intr[1] = CdlDiskError;
-		cpy(Result[0], result, CD_RESULT_SIZE);
-		cpy(Result[1], result, CD_RESULT_SIZE);
+		cpy(Result[0], (u_char *)result, CD_RESULT_SIZE);
+		cpy(Result[1], (u_char *)result, CD_RESULT_SIZE);
 		return INTR_FLAG_SYNC | INTR_FLAG_READY;
 	}
 	puts("CDROM: unknown intr");
@@ -278,6 +278,7 @@ int CD_cw(u_char com, u_char *param, u_char *result, int async)
 	if (Com.ready[com])
 		Intr[1] = CdlNoIntr;
 	*CD_REG0 = CD_BANK_COMMAND;
+	/* Original: Com is never mutated; CD_cw already returned if Com.nparam[com] && !param, and making Com const or caching nparam changes LIBCD:BIOS bytes */
 	for (i = 0; i < Com.nparam[com]; i++)
 		*CD_REG2 = param[i];
 	CD_com = com;
